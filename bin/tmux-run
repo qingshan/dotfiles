@@ -11,6 +11,39 @@ usage() {
   echo "Usage: tmux-run [-d directory] -t [right|bottom|center|top|window|popup] name -- command"
 }
 
+in_rex() {
+  [[ -n "${REX_BLOCK:-}" && -z "${TMUX:-}" && -z "${HERDR_ENV:-}" ]]
+}
+
+# muxrun's menu/commands only know tmux and herdr; under Rex pick with fzf
+# and open the chosen command in a split to the right.
+rex_project_pick() {
+  local mode="$1" choice cmd verb label
+  if [[ "$mode" == commands ]]; then
+    choice="$(muxrun -d "$directory" list | fzf --prompt='command> ')" || exit 0
+    cmd="$choice"
+  else
+    local verbs=(
+      "build-all|Build All" "build-package|Build Package" "build|Build"
+      "run-all|Run All" "run-package|Run Package" "run|Run"
+      "test-package|Test Package" "test|Test"
+    )
+    local entries=()
+    for entry in "${verbs[@]}"; do
+      verb="${entry%%|*}"
+      label="${entry#*|}"
+      cmd="$(muxrun -d "$directory" action "$verb" | head -n 1)"
+      [[ -n "$cmd" ]] && entries+=("$label"$'\t'"$cmd")
+    done
+    [[ ${#entries[@]} -gt 0 ]] || { echo "No project commands found in $directory" >&2; sleep 2; exit 0; }
+    choice="$(printf '%s\n' "${entries[@]}" | fzf --delimiter=$'\t' --prompt='run> ' --with-nth=1,2)" || exit 0
+    cmd="${choice#*$'\t'}"
+  fi
+  [[ -n "$cmd" ]] || exit 0
+  exec rex split -b "${REX_TARGET_BLOCK:-$REX_BLOCK}" --split=right -c "$directory" -- \
+    bash -lc "$cmd; exec \"\${SHELL:-bash}\" -l"
+}
+
 while [[ $# -gt 0 ]]; do
   case "$1" in
     -t|--target)
@@ -53,12 +86,24 @@ if [[ $# -eq 0 ]]; then
   # bindings. They are muxrun UI commands, not runner target names.
   case "$name" in
     menu|commands)
+      if in_rex; then rex_project_pick "$name"; fi
       exec muxrun -d "$directory" "$name"
       ;;
   esac
   command=("$name")
 else
   command=("$@")
+fi
+
+if in_rex; then
+  # REX_TARGET_BLOCK is the pane underneath a Rex popup (REX_BLOCK is the popup itself)
+  block="${REX_TARGET_BLOCK:-$REX_BLOCK}"
+  case "$target" in
+    right) exec rex split -b "$block" --split=right -c "$directory" ${name:+--label "$name"} -- "${command[@]}" ;;
+    bottom) exec rex split -b "$block" --split=below -c "$directory" ${name:+--label "$name"} -- "${command[@]}" ;;
+    top) exec rex split -b "$block" --split=above -c "$directory" ${name:+--label "$name"} -- "${command[@]}" ;;
+    *) exec rex window new ${name:+"$name"} -c "$directory" -- "${command[@]}" ;;
+  esac
 fi
 
 exec muxrun -d "$directory" run -t "$target" "$name" -- "${command[@]}"

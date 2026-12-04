@@ -52,6 +52,11 @@ tmux: dotfiles-bootstrap
 herdr: dotfiles-bootstrap
 	mise dotfiles apply --yes ${HOME}/.config/herdr/config.toml ${HOME}/.config/herdr/workspaces.conf
 
+.PHONY: rex
+rex: dotfiles-bootstrap
+	mise dotfiles apply --yes ${HOME}/.config/rex/init.lua
+	rex config reload
+
 .PHONY: git
 git:
 	git config --global user.name $(GIT_NAME)

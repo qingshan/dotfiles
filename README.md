@@ -109,6 +109,7 @@ Fish shell integration with:
 - tmux integrated in alacritty works as default terminal.
 - herdr integrated in ghostty works as AI agent terminal.
 - ghosttty works as quick terminal.
+- rex (`rex/init.lua`, `make rex`) is the successor of ghostty + herdr, with the same key bindings.
 
 Both alacritty and ghostty use iTerm2-like key bindings, go to [Terminal Cheatsheet](docs/terminal_cheatsheet.md).
 

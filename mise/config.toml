@@ -62,6 +62,7 @@ glow = "latest"
 "~/.config/tmux/tmux.conf" = "~/.dotfiles/tmux/tmux.conf"
 "~/.config/herdr/config.toml" = "~/.dotfiles/herdr/config.toml"
 "~/.config/herdr/workspaces.conf" = "~/.dotfiles/herdr/workspaces.conf"
+"~/.config/rex/init.lua" = "~/.dotfiles/rex/init.lua"
 "~/.config/zk" = "~/.dotfiles/zk"
 "~/.config/mise/config.toml" = "~/.dotfiles/mise/config.toml"
 

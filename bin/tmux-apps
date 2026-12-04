@@ -97,7 +97,7 @@ function fzf_hotkey_menu {
   rm -f "$tmpfile"
 }
 
-if [ "$HERDR_ENV" = "1" ]; then
+if [ "$HERDR_ENV" = "1" ] || { [ -n "$REX_BLOCK" ] && [ -z "$TMUX" ]; }; then
   case $cmd in
     menu)
       build_herdr_menu_items

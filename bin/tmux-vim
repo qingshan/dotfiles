@@ -37,8 +37,14 @@ function open_in_herdr {
   herdr pane send-keys "$pane_id" enter > /dev/null
 }
 
+function open_in_rex {
+  rex window new vim -c "$PWD" -- vim "+$line" "$file"
+}
+
 if [ "$HERDR_ENV" = "1" ]; then
   open_in_herdr
+elif [ -n "$REX_BLOCK" ] && [ -z "$TMUX" ]; then
+  open_in_rex
 elif [ -n "$TMUX" ]; then
   open_in_tmux
 fi
