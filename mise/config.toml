@@ -1,6 +1,7 @@
 [settings]
 auto_install = false
 prefer_offline = true
+minimum_release_age = "1h"
 
 [tools]
 # languages
