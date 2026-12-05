@@ -33,6 +33,7 @@ hk = "latest"
 hunk = "latest"
 delta = "latest"
 lazygit = "latest"
+worktrunk = "latest"
 
 # file and text tools
 bat = "latest"
