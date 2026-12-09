@@ -3,7 +3,7 @@
 -- Hyper (CapsLock → XKB Mod3, see hypr/input.lua) is the Omarchy/WM modifier,
 -- matching the old Regolith `.Xmodmap` (`keycode 66 = Hyper_L; add mod3 =
 -- Hyper_L`) and macOS HyperKey. Super/Cmd is remapped to Ctrl in the
--- browser only (Regolith xremap); Ghostty and Alacritty get Super natively
+-- browser only (Regolith xremap); Alacritty get Super natively
 -- (see docs/desktop_cheatsheet.md).
 --
 -- Omarchy default SUPER bindings are disabled in hyprland.lua
@@ -53,7 +53,6 @@ o.bind("MOD3 + CTRL + L", "Lock system", "omarchy-system-lock")
 -- Dictionary, Notes, Mail, Reminders, Calendar, and Podcasts are skipped —
 -- no equivalent app/package is installed on Omarchy for those).
 o.bind("MOD3 + T", "Terminal: Alacritty", "alacritty")
-o.bind("MOD3 + G", "Terminal: Ghostty", "ghostty")
 o.bind("MOD3 + E", "Editor: Zed", "zed")
 o.bind("MOD3 + I", "Editor: IntelliJ IDEA", "idea")
 o.bind("MOD3 + W", "Browser: Chrome", "google-chrome-stable")
@@ -77,7 +76,7 @@ o.bind("switch:on:Lid Switch", nil, "omarchy-system-lid-close", { locked = true 
 o.bind("switch:off:Lid Switch", nil, "omarchy-hyprland-monitor-clamshell", { locked = true })
 
 -- Super=Ctrl in the browser only (Regolith debian/xremap/config.yml).
--- auto_consuming + { ok = false } lets Super reach Ghostty/Alacritty when
+-- auto_consuming + { ok = false } lets Super reach Rex/Alacritty when
 -- the focused window is not a browser. send_key_state matches Omarchy's
 -- clipboard binds so a held Super does not stick the synthetic Ctrl chord.
 local function send_ctrl_once(key, shift)

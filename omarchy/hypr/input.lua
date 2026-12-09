@@ -3,7 +3,7 @@
 -- CapsLock becomes a genuine Hyper modifier (XKB Mod3), matching the same
 -- HyperKey setup used on macOS (see macos/README.md) and the old Regolith
 -- `.Xmodmap` (`clear lock; keycode 66 = Hyper_L; add mod3 = Hyper_L`).
--- Physical Cmd/Super is left unbound so apps (browser, Ghostty, Alacritty)
+-- Physical Cmd/Super is left unbound so apps (browser, Alacritty)
 -- receive it. Omarchy/WM shortcuts are on Hyper (MOD3) in bindings.lua.
 --
 -- Trade-off: this replaces Omarchy's default CapsLock-as-compose-key

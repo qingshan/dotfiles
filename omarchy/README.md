@@ -23,7 +23,7 @@ directly — they're overwritten on update). `omarchy/setup.sh` symlinks:
 - `hypr/bindings.lua` — window-manager shortcuts from
   [Desktop Cheatsheet](../docs/desktop_cheatsheet.md) on Hyper (MOD3).
   Omarchy's native `SUPER + ...` defaults are disabled so Super/Cmd
-  reaches the browser, Ghostty, and Alacritty.
+  reaches the browser, and Alacritty.
 
 ## Setup
 
