@@ -19,7 +19,6 @@ pi = "latest"
 
 # shell and prompt
 tmux = "latest"
-herdr = "latest"
 starship = "latest"
 zoxide = "latest"
 fzf = "latest"
@@ -62,14 +61,11 @@ glow = "latest"
 # tools
 "~/.vimrc" = "~/.dotfiles/.vimrc"
 "~/.config/tmux/tmux.conf" = "~/.dotfiles/tmux/tmux.conf"
-"~/.config/herdr/config.toml" = "~/.dotfiles/herdr/config.toml"
-"~/.config/herdr/workspaces.conf" = "~/.dotfiles/herdr/workspaces.conf"
 "~/.config/rex/init.lua" = "~/.dotfiles/rex/init.lua"
 "~/.config/zk" = "~/.dotfiles/zk"
 "~/.config/mise/config.toml" = "~/.dotfiles/mise/config.toml"
 
 # terminal and editor
-"~/.config/ghostty/config" = "~/.dotfiles/ghostty/config"
 "~/.config/ideavim/ideavimrc" = "~/.dotfiles/ideavim/ideavimrc"
 # alacritty reads one path on every OS; the template picks the right
 # per-OS source (see alacritty/alacritty.tera) since dotfiles sources

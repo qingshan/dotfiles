@@ -1,15 +1,12 @@
--- Rex configuration, the successor of ghostty/config + herdr/config.toml.
+-- Rex configuration.
 -- Behaves like alacritty/alacritty.toml (the reference for key bindings), which
 -- sends the multiplexer prefix; Rex acts on Cmd combos directly, so every
 -- binding below maps straight to an action.
--- Rex terms: tmux/herdr session = session, window/tab = tab, pane = pane.
+-- Rex terms: tmux session = session, window/tab = tab, pane = pane.
 -- Keys are written unshifted (Cmd+Shift+1, not Cmd+!).
 -- See docs/terminal_cheatsheet.md for the full list.
 
 local terminal = "com.superlogical.terminal"
-
--- Ghostty's `keybind = clear` dropped all defaults; Rex keeps its own
--- defaults, so every key below replaces whatever Rex binds to it.
 
 -- app
 rex.bind("cmd+escape", "client.quick_terminal.toggle")
@@ -413,3 +410,7 @@ rex.action{
     write_to_pane(ctx, "\027:wa\n")
   end,
 }
+
+require("rex-worktrunk").setup{ base = "@" }
+rex.bind("Cmd+Shift+p", "worktree")
+rex.bind("Cmd+Shift+x", "worktree_remove")

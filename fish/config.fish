@@ -33,6 +33,11 @@ if command -q mise
   mise activate fish | source
 end
 
+# worktrunk (git worktree manager; needs the wrapper to cd the shell)
+if command -q wt
+  wt config shell init fish | source
+end
+
 # lazygit
 if command -q lazygit
   abbr --add lg 'lazygit'
@@ -86,11 +91,6 @@ if not command -q tailscale; and test -d /Applications/Tailscale.app
   tailscale completion fish | source
 end
 
-if not command -q ghostty; and test -d /Applications/Ghostty.app
-  alias ghostty="/Applications/Ghostty.app/Contents/MacOS/ghostty"
-  alias launcher='open -na Ghostty --args --title=Launcher --class=Launcher --initial-window=true --quit-after-last-window-closed=true  --window-padding-x=10 --window-padding-y=10 --keybind=clear'
-end
-
 # rsync
 alias ash="autossh -M 0 -q"
 alias rcp='rsync -vhra --include="**.gitignore" --exclude="/.git" --filter=":- .gitignore" --delete-after'
@@ -98,7 +98,8 @@ alias rscp='rsync --archive --compress-level=3 --copy-links --partial --inplace 
 alias rcpl='rsync --compress --verbose --human-readable --partial --progress'
 
 # yt-dlp
-alias ytdl='yt-dlp --write-auto-sub --sub-lang en --convert-subs=srt'
+alias ytdl='yt-dlp --sleep-requests 5 --sleep-interval 10 --sleep-subtitles 60 --write-auto-sub --sub-lang en --convert-subs=srt'
+alias ytsrt='yt-dlp --sleep-requests 5 --sleep-interval 10 --sleep-subtitles 60 --write-auto-sub --sub-lang en --convert-subs=srt --skip-download'
 
 # cd
 abbr --add cdc 'cd ~/code'
@@ -200,8 +201,7 @@ abbr --add v 'vim (fd --type f --hidden --follow --exclude .git | fzf --reverse)
 abbr --add va 'vim ~/.config/alacritty/alacritty.toml'
 abbr --add vb 'vim ~/.dotfiles/macos/Brewfile'
 abbr --add vf 'vim ~/.config/fish/config.fish'
-abbr --add vh 'vim ~/.config/herdr/config.toml'
-abbr --add vg 'vim ~/.config/ghostty/config'
+abbr --add vr 'vim ~/.config/rex/init.lua'
 abbr --add vm 'vim ~/.config/mise/config.toml'
 abbr --add vs 'vim ~/.ssh/config'
 abbr --add vt 'vim ~/.config/tmux/tmux.conf'

@@ -49,7 +49,6 @@ cask "font-jetbrains-mono"
 cask "font-jetbrains-mono-nerd-font"
 # apps
 cask "alacritty"
-cask "ghostty"
 cask "brave-browser"
 cask "google-chrome"
 # desktop
@@ -71,5 +70,6 @@ cask "send-to-kindle"
 cask "slack"
 cask "zoom"
 cask "wechat"
+cask "telegram"
 # mas
 mas "Tailscale", id: 1475387142

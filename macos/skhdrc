@@ -3,7 +3,6 @@
 
 # Development
 cmd + alt + ctrl + shift - t : open -a "Alacritty"
-cmd + alt + ctrl + shift - g : open -a "Ghostty"
 cmd + alt + ctrl + shift - e : open -a "Zed"
 cmd + alt + ctrl + shift - j : open -a "IntelliJ IDEA"
 

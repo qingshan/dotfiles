@@ -24,14 +24,6 @@ hostname
 - Open on login
 - Hide menu bar icon
 
-## Ghostty
-
-Add in Login Items
-```
-sudo sfltool add --label "Ghostty" -a "/Applications/Ghostty.app"
-defaults write com.mitchellh.ghostty TerminalDefaultLevel -int 3
-```
-
 ## Shortcuts
 
 - Hyperkey only remaps CapsLock to the ⌃⌥⌘⇧ combo; it does not bind actions.

@@ -34,7 +34,7 @@ setup-linux:
 	@if command -v omarchy >/dev/null 2>&1; then sh ./linux/omarchy/setup.sh; fi
 
 .PHONY: tools
-tools: shells tmux herdr git vim zk dirs
+tools: shells tmux rex git vim zk dirs
 
 .PHONY: shells
 shells: dotfiles-bootstrap
@@ -47,10 +47,6 @@ shells: dotfiles-bootstrap
 .PHONY: tmux
 tmux: dotfiles-bootstrap
 	mise dotfiles apply --yes ${HOME}/.config/tmux/tmux.conf
-
-.PHONY: herdr
-herdr: dotfiles-bootstrap
-	mise dotfiles apply --yes ${HOME}/.config/herdr/config.toml ${HOME}/.config/herdr/workspaces.conf
 
 .PHONY: rex
 rex: dotfiles-bootstrap
@@ -98,15 +94,15 @@ tailscale-linux:
 desktop: desktop-$(OS)
 
 .PHONY: terminal
-terminal: alacritty ghostty
+terminal: alacritty rex
 
 .PHONY: alacritty
 alacritty: dotfiles-bootstrap
 	mise dotfiles apply --yes ${HOME}/.config/alacritty/alacritty.toml
 
-.PHONY: ghostty
-ghostty: dotfiles-bootstrap
-	mise dotfiles apply --yes ${HOME}/.config/ghostty/config
+.PHONY: rex
+rex: dotfiles-bootstrap
+	mise dotfiles apply --yes ${HOME}/.config/rex/init.lua
 
 .PHONY: editor
 editor: ideavim
