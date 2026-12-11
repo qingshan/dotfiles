@@ -7,6 +7,55 @@
 -- See docs/terminal_cheatsheet.md for the full list.
 
 local terminal = "com.superlogical.terminal"
+local agent_list_script = (os.getenv("HOME") or "") .. "/.dotfiles/rex/agent-list.lua"
+
+local function find_rex_cli()
+  local home = os.getenv("HOME") or ""
+  local candidates = {
+    home .. "/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex",
+    "/opt/homebrew/bin/rex",
+    "/usr/local/bin/rex",
+    home .. "/.local/bin/rex",
+  }
+  for _, path in ipairs(candidates) do
+    local file = io.open(path, "rb")
+    if file ~= nil then
+      file:close()
+      return path
+    end
+  end
+  return "rex"
+end
+
+local rex_cli = find_rex_cli()
+local agent_cache
+local agent_cache_time = 0
+local agent_cache_ttl = 15
+local client_cache = {}
+local client_cache_ttl = 60
+
+local function rex_cli_command(server_label, command)
+  local argv = { rex_cli }
+  if server_label ~= nil then
+    argv[#argv + 1] = "-S"
+    argv[#argv + 1] = server_label
+  end
+  for _, value in ipairs(command) do
+    argv[#argv + 1] = value
+  end
+  return argv
+end
+
+local function rex_json_command(server_label, command)
+  local result, exec_err = rex.exec(rex_cli_command(server_label, command))
+  if exec_err ~= nil then
+    return nil, exec_err
+  end
+  if not result.ok then
+    return nil, result.stderr
+  end
+  return rex.json.decode(result.stdout), nil
+end
 
 -- app
 rex.bind("cmd+escape", "client.quick_terminal.toggle")
@@ -21,11 +70,11 @@ rex.bind("cmd+0", "client.font.reset")
 -- sessions
 rex.bind("cmd+n", "session.switch")
 rex.bind("cmd+shift+n", "all_sessions")
-rex.bind("cmd+shift+[", "session.previous")
-rex.bind("cmd+shift+]", "session.next")
+rex.unbind("cmd+shift+[")
+rex.unbind("cmd+shift+]")
 rex.bind("cmd+q", "client.window.close")
 for i = 1, 9 do
-  rex.bind("cmd+shift+" .. i, "goto_session", { index = i })
+  rex.bind("cmd+shift+" .. i, "goto_agent", { index = i })
 end
 
 -- tabs
@@ -67,7 +116,6 @@ for _, d in ipairs(directions) do
     rex.bind("cmd+shift+" .. key, "pane.resize", { direction = d.direction })
   end
   rex.bind("cmd+alt+" .. d.key, "pane.move", { direction = d.direction })
-  rex.bind("cmd+alt+" .. d.direction, "pane.move", { direction = d.direction })
 end
 
 -- clipboard
@@ -97,6 +145,7 @@ rex.bind("cmd+f", "find_forward")
 rex.bind("cmd+shift+f", "find_backward")
 rex.bind("cmd+g", "grep_files")
 rex.bind("cmd+shift+g", "pane.go_to")
+rex.bind("cmd+.", "pane.view_activity")
 
 -- popups and menus
 rex.bind("cmd+shift+t", "pick_command")
@@ -257,30 +306,182 @@ rex.action{
   end,
 }
 
--- tmux-sessions all: sessions across servers in a new window.
+-- tmux-sessions all: pick or create a session across servers, then show it in a new window.
 rex.action{
   name = "all_sessions",
   title = "All Sessions in New Window",
-  run = function()
-    rex.client.queue("client.window.new")
-    rex.client.queue("session.switch")
+  run = function(ctx)
+    popup(ctx, "tmux-sessions --new-window all")
   end,
 }
 
--- tmux-style goto: jump to the nth session.
+local function scan_agent_blocks(server_label, agents)
+  local host_agents, err = rex_json_command(server_label, {
+    "do", agent_list_script,
+    "server=" .. (server_label or ""),
+    "--json",
+  })
+  if err ~= nil then
+    return err
+  end
+  for _, agent in ipairs(host_agents or {}) do
+    agents[#agents + 1] = agent
+  end
+  return nil
+end
+
+local function select_agent_server(ctx, target)
+  local client_label
+  if ctx.client_id ~= nil then
+    local cached_label = client_cache["label:" .. ctx.client_id]
+    if cached_label ~= nil and os.time() - cached_label.at < client_cache_ttl then
+      client_label = cached_label.value
+    else
+      local source_client, source_err = rex_json_command(ctx.server, {
+        "client", "inspect", ctx.client_id, "--json",
+      })
+      if source_err == nil
+        and source_client ~= nil
+        and source_client.client ~= nil
+        and source_client.client.info ~= nil
+        and source_client.client.info.kind == "app" then
+        client_label = source_client.client.info.label
+        client_cache["label:" .. ctx.client_id] = {
+          at = os.time(),
+          value = client_label,
+        }
+      end
+    end
+  end
+
+  local cache_key = "target:" .. (target.server or "") .. ":" .. (client_label or "")
+  local cached_client = client_cache[cache_key]
+  local client_id
+  if cached_client ~= nil and os.time() - cached_client.at < client_cache_ttl then
+    client_id = cached_client.value
+  end
+  if client_id == nil then
+    local clients, clients_err = rex_json_command(target.server, { "client", "ls", "--json" })
+    if clients_err ~= nil then
+      error(clients_err, 0)
+    end
+    local fallback_client_id
+    for _, client in ipairs(clients.clients or {}) do
+      if client.info ~= nil and client.info.kind == "app" then
+        fallback_client_id = fallback_client_id or client.client_id
+        if client_label ~= nil and client.info.label == client_label then
+          client_id = client.client_id
+          break
+        end
+      end
+    end
+    client_id = client_id or fallback_client_id
+    if client_id ~= nil then
+      client_cache[cache_key] = { at = os.time(), value = client_id }
+    end
+  end
+  if client_id == nil then
+    error("No Rex app is connected to " .. (target.server or "the local host"), 0)
+  end
+
+  local command = { rex_cli }
+  if target.server ~= nil then
+    command[#command + 1] = "-S"
+    command[#command + 1] = target.server
+  end
+  for _, value in ipairs({
+    "-C", client_id, "do", "session.select",
+    "session_id=" .. target.session_id,
+    "window_id=" .. target.window_id,
+  }) do
+    command[#command + 1] = value
+  end
+  local selected, exec_err = rex.exec(command)
+  if exec_err ~= nil then
+    error(exec_err, 0)
+  end
+  if not selected.ok then
+    error(selected.stderr, 0)
+  end
+end
+
+-- Jump to the numbered agent in the same session/window/layout and host order
+-- Rex uses when presenting host activity.
 rex.action{
-  name = "goto_session",
-  title = "Go to Session by Number",
+  name = "goto_agent",
+  title = "Go to Agent by Number",
   args = { index = "integer" },
-  run = function(_, args)
-    local list, err = rex.call("session.list")
-    if err ~= nil then
-      error(err, 0)
+  run = function(ctx, args)
+    local agents
+    local scan_errors = {}
+    if agent_cache ~= nil and os.time() - agent_cache_time < agent_cache_ttl then
+      agents = agent_cache
+    else
+      agents = {}
+      local current_err = scan_agent_blocks(nil, agents)
+      if current_err ~= nil then
+        scan_errors[#scan_errors + 1] = current_err
+      end
+      local server_labels = {}
+      local seen_servers = {}
+      if ctx.server ~= nil then
+        seen_servers[ctx.server] = true
+        server_labels[#server_labels + 1] = ctx.server
+      end
+      for _, label in ipairs(rex.servers()) do
+        if not seen_servers[label] then
+          seen_servers[label] = true
+          server_labels[#server_labels + 1] = label
+        end
+      end
+      local checked_hosts, hosts_err = rex_json_command(nil, { "hosts", "list", "--json" })
+      if hosts_err ~= nil then
+        scan_errors[#scan_errors + 1] = "hosts: " .. hosts_err
+      else
+        for _, host in ipairs(checked_hosts.hosts or {}) do
+          local label = host.host.label
+          if not seen_servers[label] then
+            seen_servers[label] = true
+            server_labels[#server_labels + 1] = label
+          end
+        end
+      end
+      for _, label in ipairs(server_labels) do
+        local server_err = scan_agent_blocks(label, agents)
+        if server_err ~= nil then
+          scan_errors[#scan_errors + 1] = label .. ": " .. server_err
+        end
+      end
+      if #scan_errors == 0 then
+        agent_cache = agents
+        agent_cache_time = os.time()
+      end
     end
-    local session = (list.sessions or {})[args.index]
-    if session ~= nil then
-      rex.client.queue("session.select", { session_id = session.session_id })
+
+    local target = agents[args.index]
+    if target == nil then
+      if #scan_errors > 0 then
+        error(table.concat(scan_errors, "; "), 0)
+      end
+      return nil
     end
+
+    local focus_handle, focus_start_err = rex.exec.start(rex_cli_command(target.server, {
+      "focus", "-s", target.session_id,
+      "-w", target.window_id, target.block_id,
+    }))
+    if focus_start_err ~= nil then
+      error(target.session_id .. ": " .. focus_start_err, 0)
+    end
+    select_agent_server(ctx, target)
+    local focused, focus_err = focus_handle:wait()
+    if focus_err ~= nil then
+      error(target.session_id .. ": " .. focus_err, 0)
+    end
+    if not focused.ok then
+      error(target.session_id .. ": " .. focused.stderr, 0)
+    end
+    return target
   end,
 }
 
@@ -410,7 +611,3 @@ rex.action{
     write_to_pane(ctx, "\027:wa\n")
   end,
 }
-
-require("rex-worktrunk").setup{ base = "@" }
-rex.bind("Cmd+Shift+p", "worktree")
-rex.bind("Cmd+Shift+x", "worktree_remove")
