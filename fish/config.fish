@@ -3,7 +3,7 @@ set -g fish_greeting
 
 # Exit early for non-interactive shells
 if not status is-interactive
-    return
+  return
 end
 
 # env
@@ -56,18 +56,18 @@ end
 
 # Use GNU find, grep, sed, sort, and xargs if on a Mac
 if test (uname) = "Darwin"
-    if command -q gfind &>/dev/null
-        alias find=gfind
-    end
-    if command -q gsed &>/dev/null
-        alias xsed=gsed
-    end
-    if command -q gsort &>/dev/null
-        alias sort=gsort
-    end
-    if command -q gxargs &>/dev/null
-        alias xargs=gxargs
-    end
+  if command -q gfind &>/dev/null
+    alias find=gfind
+  end
+  if command -q gsed &>/dev/null
+    alias xsed=gsed
+  end
+  if command -q gsort &>/dev/null
+    alias sort=gsort
+  end
+  if command -q gxargs &>/dev/null
+    alias xargs=gxargs
+  end
 end
 
 # pdsh
@@ -258,6 +258,8 @@ abbr --add mr 'mise run'
 abbr --add mrb 'mise run build'
 abbr --add mrt 'mise run test'
 abbr --add mrc 'mise run clean'
+abbr --add mus 'mise self-update -y'
+abbr --add mut 'mise upgrade'
 
 # just
 if command -q just
@@ -319,6 +321,43 @@ abbr --add dcs 'docker compose start'
 abbr --add dcu 'docker compose up'
 abbr --add dcud 'docker compose up -d'
 abbr --add dcuf 'docker compose up -f'
+
+# Worktrunk
+if command -v wt &> /dev/null
+  function wtc -a base name -d "Create worktree from base branch"
+    wt switch --create $name --base origin/$base
+  end
+  function wtpr -a pr -d "Create worktree from PR (number or URL; picker if omitted)"
+    if test -z "$pr"
+      wt switch -prs
+      return
+    end
+    string match -qr '^\d+$' -- $pr; and set pr pr:$pr
+    wt switch $pr
+  end
+  function wtu -d "Update worktree"
+    git pull --ff-only origin || return 1
+    wt step rebase
+  end
+  function wts
+    set -l worktree (wt list --format json | jq -r -S ".items[].branch" | sort | fzf --prompt "switch worktree > ")
+    wt switch "$worktree"
+  end
+  function wtr -a name -d "Remove worktree and its branch (default: current)"
+    if test -z "$name"
+      wt remove --force --force-delete
+    else
+      wt remove --force --force-delete $name
+    end
+  end
+  function wtl -d "List worktrees"
+    wt list
+  end
+  function wtbase -a base -d "Update worktree base"
+     git remote set-head origin $base
+     git symbolic-ref -q --short refs/remotes/origin/HEAD
+  end
+end
 
 # AI
 abbr --add ycc 'claude --dangerously-skip-permissions'
