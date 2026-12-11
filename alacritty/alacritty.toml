@@ -65,30 +65,24 @@ bindings = [
   { key = "J",        mods = "Command",       chars = "\u001cj"           }, # go to the pane above
   { key = "K",        mods = "Command",       chars = "\u001ck"           }, # go to the pane below
   { key = "L",        mods = "Command",       chars = "\u001cl"           }, # go to the pane right
-  { key = "Left",     mods = "Command",       chars = "\u001ch"           },
-  { key = "Down",     mods = "Command",       chars = "\u001cj"           },
-  { key = "Up",       mods = "Command",       chars = "\u001ck"           },
-  { key = "Right",    mods = "Command",       chars = "\u001cl"           },
 
   # ----- resize panes -----
   { key = "H",        mods = "Command|Shift", chars = "\u001cH"           }, # resize the current pane left
   { key = "J",        mods = "Command|Shift", chars = "\u001cJ"           }, # resize the current pane above
   { key = "K",        mods = "Command|Shift", chars = "\u001cK"           }, # resize the current pane below
   { key = "L",        mods = "Command|Shift", chars = "\u001cL"           }, # resize the current pane right
-  { key = "Left",     mods = "Command|Shift", chars = "\u001cH"           },
-  { key = "Down",     mods = "Command|Shift", chars = "\u001cJ"           },
-  { key = "Up",       mods = "Command|Shift", chars = "\u001cK"           },
-  { key = "Right",    mods = "Command|Shift", chars = "\u001cL"           },
 
   # ----- swap panes -----
   { key = "H",        mods = "Command|Alt", chars = "\u001c\u0008"        }, # swap the current pane with left pane
   { key = "J",        mods = "Command|Alt", chars = "\u001c\u000a"        }, # swap the current pane with above pane
   { key = "K",        mods = "Command|Alt", chars = "\u001c\u000b"        }, # swap the current pane with below pane
   { key = "L",        mods = "Command|Alt", chars = "\u001c\u000c"        }, # swap the current pane with right pane
-  { key = "Left",     mods = "Command|Alt", chars = "\u001c\u0008"        },
-  { key = "Down",     mods = "Command|Alt", chars = "\u001c\u000a"        },
-  { key = "Up",       mods = "Command|Alt", chars = "\u001c\u000b"        },
-  { key = "Right",    mods = "Command|Alt", chars = "\u001c\u000c"        },
+
+  # ----- shell enhencements -----
+  { key = "Down",     mods = "Command",       chars = "\u001b[1;3B"       }, # Alt+Down: tmux selects next command
+  { key = "Up",       mods = "Command",       chars = "\u001b[1;3A"       }, # Alt+Up: tmux selects previous command
+  { key = "Down",     mods = "Command|Shift", chars = "\u001b[1;4B"       }, # Alt+Shift+Down: tmux selects output below
+  { key = "Up",       mods = "Command|Shift", chars = "\u001b[1;4A"       }, # Alt+Shift+Up: tmux selects output above
 
   # ----- navigate tabs -----
   { key = "LBracket", mods = "Command",       chars = "\u001cp"           }, # go to previous tab
@@ -103,14 +97,14 @@ bindings = [
   { key = "Key8",     mods = "Command",       chars = "\u001c8"           },
   { key = "Key9",     mods = "Command",       chars = "\u001c9"           },
 
-  # ----- move panes -----
-  { key = "Key1",     mods = "Command|Shift", chars = "\u001c\u001b1"     }, # move the current pane to tab 1..9
-  { key = "Key2",     mods = "Command|Shift", chars = "\u001c\u001b2"     },
-  { key = "Key3",     mods = "Command|Shift", chars = "\u001c\u001b3"     },
-  { key = "Key4",     mods = "Command|Shift", chars = "\u001c\u001b4"     },
-  { key = "Key5",     mods = "Command|Shift", chars = "\u001c\u001b5"     },
-  { key = "Key6",     mods = "Command|Shift", chars = "\u001c\u001b6"     },
-  { key = "Key7",     mods = "Command|Shift", chars = "\u001c\u001b7"     },
-  { key = "Key8",     mods = "Command|Shift", chars = "\u001c\u001b8"     },
-  { key = "Key9",     mods = "Command|Shift", chars = "\u001c\u001b9"     },
+  # ----- move panes to tab -----
+  { key = "Key1",     mods = "Command|Alt",   chars = "\u001c\u001b1"     }, # move the current pane to tab 1..9
+  { key = "Key2",     mods = "Command|Alt",   chars = "\u001c\u001b2"     },
+  { key = "Key3",     mods = "Command|Alt",   chars = "\u001c\u001b3"     },
+  { key = "Key4",     mods = "Command|Alt",   chars = "\u001c\u001b4"     },
+  { key = "Key5",     mods = "Command|Alt",   chars = "\u001c\u001b5"     },
+  { key = "Key6",     mods = "Command|Alt",   chars = "\u001c\u001b6"     },
+  { key = "Key7",     mods = "Command|Alt",   chars = "\u001c\u001b7"     },
+  { key = "Key8",     mods = "Command|Alt",   chars = "\u001c\u001b8"     },
+  { key = "Key9",     mods = "Command|Alt",   chars = "\u001c\u001b9"     },
 ]
