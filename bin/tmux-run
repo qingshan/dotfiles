@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Compatibility entry point for existing tmux-apps/config bindings.
-# muxrun owns the target creation and herdr/tmux behavior.
+# muxrun owns tmux target creation; Rex target creation is handled here.
 set -euo pipefail
 
 target="right"
@@ -12,10 +12,10 @@ usage() {
 }
 
 in_rex() {
-  [[ -n "${REX_BLOCK:-}" && -z "${TMUX:-}" && -z "${HERDR_ENV:-}" ]]
+  [[ -n "${REX_BLOCK:-}" && -z "${TMUX:-}" ]]
 }
 
-# muxrun's menu/commands only know tmux and herdr; under Rex pick with fzf
+# muxrun's menu/commands implement tmux UI; under Rex pick with fzf
 # and open the chosen command in a split to the right.
 rex_project_pick() {
   local mode="$1" choice cmd verb label
@@ -82,7 +82,7 @@ done
 # The old helper treated a name without `-- command` as the command itself.
 if [[ $# -eq 0 ]]; then
   [[ -n "$name" ]] || { usage >&2; exit 2; }
-  # Preserve the former project-menu entry points used by tmux and Herdr
+  # Preserve the project-menu entry points used by tmux
   # bindings. They are muxrun UI commands, not runner target names.
   case "$name" in
     menu|commands)
@@ -98,10 +98,12 @@ fi
 if in_rex; then
   # REX_TARGET_BLOCK is the pane underneath a Rex popup (REX_BLOCK is the popup itself)
   block="${REX_TARGET_BLOCK:-$REX_BLOCK}"
+  label_args=()
+  [ -n "$name" ] && label_args=(--label "$name")
   case "$target" in
-    right) exec rex split -b "$block" --split=right -c "$directory" ${name:+--label "$name"} -- "${command[@]}" ;;
-    bottom) exec rex split -b "$block" --split=below -c "$directory" ${name:+--label "$name"} -- "${command[@]}" ;;
-    top) exec rex split -b "$block" --split=above -c "$directory" ${name:+--label "$name"} -- "${command[@]}" ;;
+    right) exec rex split -b "$block" --split=right -c "$directory" "${label_args[@]}" -- "${command[@]}" ;;
+    bottom) exec rex split -b "$block" --split=below -c "$directory" "${label_args[@]}" -- "${command[@]}" ;;
+    top) exec rex split -b "$block" --split=above -c "$directory" "${label_args[@]}" -- "${command[@]}" ;;
     *) exec rex window new ${name:+"$name"} -c "$directory" -- "${command[@]}" ;;
   esac
 fi

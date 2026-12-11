@@ -1,61 +1,75 @@
 #!/usr/bin/env bash
 
-HERDR_WORKSPACES_FILE="${HERDR_WORKSPACES_FILE:-$HOME/.config/herdr/workspaces.conf}"
+in_rex() {
+  [[ -n "${REX_BLOCK:-}" && -z "${TMUX:-}" ]]
+}
 
-# pre-defined herdr workspaces (herdr's counterpart of tmux's static @SESSIONS list) as
-# tab-separated "label, work directory, agent" lines; the agent may be empty
-herdr_predefined() {
-  [ -f "$HERDR_WORKSPACES_FILE" ] || return 0
-  local label directory agent
-  while IFS=$' \t' read -r label directory agent; do
-    case "$label" in ''|'#'*) continue ;; esac
-    directory="${directory/#\~/$HOME}"
-    directory="${directory/#\$PROJECTS/$PROJECTS}"
-    printf '%s\t%s\t%s\n' "$label" "${directory:-$HOME}" "$agent"
-  done < "$HERDR_WORKSPACES_FILE"
+new_window=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --new-window)
+      new_window=1
+      shift
+      ;;
+    --)
+      shift
+      break
+      ;;
+    *)
+      break
+      ;;
+  esac
+done
+
+configured_sessions() {
+  local list
+  list=$(tmux show-options -g -v @SESSIONS 2> /dev/null)
+  if [ -z "$list" ] && [ -f "$HOME/.tmux.conf.local" ]; then
+    list=$(grep -E '^[[:space:]]*set-option[[:space:]]+-g[[:space:]]+@SESSIONS[[:space:]]' "$HOME/.tmux.conf.local" \
+      | sed -E 's/^[[:space:]]*set-option[[:space:]]+-g[[:space:]]+@SESSIONS[[:space:]]+"([^"]*)".*/\1/')
+  fi
+  echo "$list" | tr ' ' '\n' | awk 'NF'
 }
 
 sessions() {
-  if [ "$HERDR_ENV" = "1" ]; then
-    # pre-defined workspaces first, then any other currently open workspaces
-    {
-      herdr_predefined | cut -f1
-      herdr workspace list 2> /dev/null | jq -r '.result.workspaces[].label'
-    } | awk 'NF && !seen[$0]++'
-    return
-  fi
-  local list
-  list=$(tmux show-options -g -v @SESSIONS 2> /dev/null)
-  if [ -z "$list" ] && [ -f ~/.tmux.conf.local ]; then
-    # no tmux server (e.g. running inside herdr): read @SESSIONS from the static config instead
-    list=$(grep -E '^\s*set-option\s+-g\s+@SESSIONS\s' ~/.tmux.conf.local \
-      | sed -E 's/^\s*set-option\s+-g\s+@SESSIONS\s+"([^"]*)".*/\1/')
-  fi
-  if [ -n "$list" ]; then
-    echo "$list" | tr ' ' '\n'
+  if in_rex; then
+    rex ls --json 2> /dev/null | jq -r '.sessions[].label' | awk 'NF && !seen[$0]++'
   else
-    tmux list-sessions -F '#{session_name}' 2> /dev/null | sort | uniq
+    local list
+    list=$(configured_sessions)
+    if [ -n "$list" ]; then
+      printf '%s\n' "$list"
+    else
+      tmux list-sessions -F '#{session_name}' 2> /dev/null | sort -u
+    fi
   fi
 }
 
 servers() {
-  if [ "$HERDR_ENV" = "1" ]; then
-    # herdr has its own saved-machine catalog for multi-machine access; use it instead of
-    # the tmux-only @SERVERS static list
-    herdr machine list --json 2> /dev/null | jq -r '.[].target' | awk '{print "@" $1}'
+  if in_rex; then
+    rex hosts check --json 2> /dev/null \
+      | jq -r '.hosts[] | select(.status == "reachable") | "@" + .label'
     return
   fi
+
   local list
   list=$(tmux show-options -g -v @SERVERS 2> /dev/null)
-  if [ -z "$list" ] && [ -f ~/.tmux.conf.local ]; then
-    list=$(grep -E '^\s*set-option\s+-g\s+@SERVERS\s' ~/.tmux.conf.local \
-      | sed -E 's/^\s*set-option\s+-g\s+@SERVERS\s+"([^"]*)".*/\1/')
+  if [ -z "$list" ] && [ -f "$HOME/.tmux.conf.local" ]; then
+    list=$(grep -E '^[[:space:]]*set-option[[:space:]]+-g[[:space:]]+@SERVERS[[:space:]]' "$HOME/.tmux.conf.local" \
+      | sed -E 's/^[[:space:]]*set-option[[:space:]]+-g[[:space:]]+@SERVERS[[:space:]]+"([^"]*)".*/\1/')
   fi
-  echo "$list" | tr ' ' '\n' | awk '{print "@" $1}'
+  echo "$list" | tr ' ' '\n' | awk 'NF { print "@" $1 }'
 }
 
 search() {
-  grep -v "^$" | nl -w 1 -s ": " | fzf --no-sort --prompt "  " --pointer='➤ ' --marker='➤' | awk '{print $2}'
+  local result query selection
+  result=$(grep -v '^$' \
+    | fzf --no-sort --prompt '  ' --pointer='➤ ' --marker='➤' \
+      --header='enter: select or create session' \
+      --print-query) || return $?
+  query=${result%%$'\n'*}
+  selection=${result#*$'\n'}
+  printf '%s\n' "${query:-$selection}"
 }
 
 search_sessions() {
@@ -70,132 +84,120 @@ search_all() {
   (sessions; servers) | search
 }
 
-# find or create a workspace labeled $SESSION (the herdr equivalent of a tmux session),
-# then focus it
-function herdr_switch_session {
-  local workspace_id working_directory agent created pane_id
-  workspace_id=$(herdr workspace list \
-    | jq -r --arg n "$SESSION" '.result.workspaces[] | select(.label == $n) | .workspace_id' | head -1)
-  if [ -n "$workspace_id" ]; then
-    herdr workspace focus "$workspace_id" > /dev/null
-  else
-    IFS=$'\t' read -r working_directory agent < <(herdr_predefined \
-      | awk -F'\t' -v n="$SESSION" '$1 == n { print $2 "\t" $3; exit }')
-    if [ -z "$working_directory" ]; then
-      working_directory="$PROJECTS/$SESSION"
-    fi
-    if [ ! -d "$working_directory" ]; then
-      working_directory="$HOME"
-    fi
-    created=$(herdr workspace create --cwd "$working_directory" --label "$SESSION" --focus)
-    if [ -n "$agent" ]; then
-      pane_id=$(echo "$created" | jq -r '.result.root_pane.pane_id')
-      herdr pane run "$pane_id" $agent > /dev/null
-    fi
+rex_client() {
+  local server=("$@") owner
+  if [ "${#server[@]}" -eq 0 ] && [ -n "${REX_TARGET_BLOCK:-${REX_BLOCK:-}}" ]; then
+    owner=$(rex block inspect "${REX_TARGET_BLOCK:-$REX_BLOCK}" --json 2> /dev/null | jq -r '.block.owner // empty')
   fi
+  if [ -n "$owner" ] \
+    && rex "${server[@]}" client ls --json 2> /dev/null \
+      | jq -e --arg id "$owner" '.clients[] | select(.client_id == $id and .info.kind == "app")' > /dev/null; then
+    echo "$owner"
+    return
+  fi
+  rex "${server[@]}" client ls --json 2> /dev/null \
+    | jq -r '[.clients[] | select(.info.kind == "app")][0].client_id // empty'
 }
 
-# find or create a workspace labeled $SESSION on $SERVER, running the herdr CLI over SSH
-# against that machine's own socket (workspace IDs are scoped to a single server, so this
-# can't be done from the local socket), then attach to it via herdr's own SSH remote support
-function herdr_remote_switch_session {
-  local remote_session workspace_id
-  remote_session=$(herdr machine list --json 2> /dev/null \
-    | jq -r --arg t "$SERVER" '.[] | select(.target == $t) | .session' | head -1)
+rex_select_session() {
+  local server="$1" session_id="$2" client
+  local -a server_args=()
+  [ -n "$server" ] && server_args=(-S "$server")
 
-  workspace_id=$(ssh -o BatchMode=yes -o ConnectTimeout=5 "$SERVER" bash -lc "'herdr workspace list'" 2> /dev/null \
-    | jq -r --arg n "$SESSION" '.result.workspaces[] | select(.label == $n) | .workspace_id' | head -1)
-  if [ -n "$workspace_id" ]; then
-    ssh -o BatchMode=yes "$SERVER" bash -lc "'herdr workspace focus $workspace_id'" > /dev/null 2>&1
-  else
-    ssh -o BatchMode=yes "$SERVER" bash -lc "'herdr workspace create --label $SESSION --focus'" > /dev/null 2>&1
+  client=$(rex_client "${server_args[@]}")
+  [ -n "$client" ] || {
+    echo "No Rex app is connected to ${server:-the local host}" >&2
+    return 1
+  }
+  if [ "$new_window" -eq 1 ]; then
+    rex "${server_args[@]}" -C "$client" do client.window.new > /dev/null
   fi
+  rex "${server_args[@]}" -C "$client" do session.select session_id="$session_id" > /dev/null
+}
 
-  if [ -n "$remote_session" ] && [ "$remote_session" != "default" ]; then
-    exec herdr --remote "$SERVER" --session "$remote_session"
-  else
-    exec herdr --remote "$SERVER"
+rex_switch_session() {
+  local server="$1" session="$2" session_id created
+  local -a server_args=()
+  [ -n "$server" ] && server_args=(-S "$server")
+
+  session_id=$(rex "${server_args[@]}" ls --json 2> /dev/null \
+    | jq -r --arg label "$session" '.sessions[] | select(.label == $label) | .session_id' | head -1)
+  if [ -z "$session_id" ]; then
+    local -a create=(rex "${server_args[@]}" new "$session" --json)
+    if [ -z "$server" ]; then
+      local directory="$HOME"
+      if [ -n "${PROJECTS:-}" ] && [ -d "$PROJECTS/$session" ]; then
+        directory="$PROJECTS/$session"
+      fi
+      create=(rex new "$session" -c "$directory" --json)
+    fi
+    created=$("${create[@]}") || return
+    session_id=$(printf '%s' "$created" | jq -er '.session_id') || return
+  fi
+  rex_select_session "$server" "$session_id"
+}
+
+ensure_tmux_server() {
+  local tmux_running
+  tmux_running=$(pgrep tmux 2> /dev/null)
+  if [ -z "$TMUX" ] && [ -z "$tmux_running" ]; then
+    tmux new-session -ds main
   fi
 }
 
 SESSION="$1"
 
-if [[ -z $SESSION ]]; then
-  # herdr unifies "sessions" and "servers" into one workspace picker; tmux keeps them
-  # separate (bare tmux-sessions defaults to local sessions only, use "all" for both)
-  if [ "$HERDR_ENV" = "1" ]; then
+if [ -z "$SESSION" ]; then
+  if in_rex; then
     SESSION=$(search_all)
   else
-    tmux_running=$(pgrep tmux)
-    if [[ -z $TMUX ]] && [[ -z $tmux_running ]]; then
-      tmux new-session -ds main
-    fi
+    ensure_tmux_server
     SESSION=$(search_sessions)
   fi
-elif [[ "$SESSION" == "sessions" ]]; then
-  if [ "$HERDR_ENV" != "1" ]; then
-    tmux_running=$(pgrep tmux)
-    if [[ -z $TMUX ]] && [[ -z $tmux_running ]]; then
-      tmux new-session -ds main
-    fi
-  fi
+elif [ "$SESSION" = sessions ]; then
+  in_rex || ensure_tmux_server
   SESSION=$(search_sessions)
-elif [[ "$SESSION" == "servers" ]]; then
-  if [ "$HERDR_ENV" != "1" ]; then
-    tmux_running=$(pgrep tmux)
-    if [[ -z $TMUX ]] && [[ -z $tmux_running ]]; then
-      tmux new-session -ds main
-    fi
-  fi
+elif [ "$SESSION" = servers ]; then
+  in_rex || ensure_tmux_server
   SESSION=$(search_servers)
-elif [[ "$SESSION" == "all" ]]; then
-  if [ "$HERDR_ENV" != "1" ]; then
-    tmux_running=$(pgrep tmux)
-    if [[ -z $TMUX ]] && [[ -z $tmux_running ]]; then
-      tmux new-session -ds main
-    fi
-  fi
+elif [ "$SESSION" = all ]; then
+  in_rex || ensure_tmux_server
   SESSION=$(search_all)
 fi
 
-if [[ $SESSION  =~ "@" ]]; then
-  SERVER=$(echo $SESSION | cut -d@ -f2)
-  SESSION=$(echo $SESSION | cut -d@ -f1)
-  if [[ -z $SESSION ]]; then
-    SESSION="main"
-  fi
-  if [ "$HERDR_ENV" = "1" ]; then
-    herdr_remote_switch_session
-  elif command -v caffeinate &>/dev/null; then
-    AUTOSSH_GATETIME=0 exec caffeinate autossh -M0 -t -o ServerAliveCountMax=2 -o ServerAliveInterval=5 -o ConnectTimeout=5 -o BatchMode=yes $SERVER '/bin/bash --login -ic "tmux-sessions '$SESSION'"'
+if [[ "$SESSION" == *"@"* ]]; then
+  SERVER=${SESSION#*@}
+  SESSION=${SESSION%@*}
+  SESSION=${SESSION:-main}
+  if in_rex; then
+    rex_switch_session "$SERVER" "$SESSION"
+  elif command -v caffeinate &> /dev/null; then
+    AUTOSSH_GATETIME=0 exec caffeinate autossh -M0 -t -o ServerAliveCountMax=2 -o ServerAliveInterval=5 -o ConnectTimeout=5 -o BatchMode=yes "$SERVER" "/bin/bash --login -ic \"tmux-sessions '$SESSION'\""
   else
-    AUTOSSH_GATETIME=0 exec autossh -M0 -t -o ServerAliveCountMax=2 -o ServerAliveInterval=5 -o ConnectTimeout=5 -o BatchMode=yes $SERVER '/bin/bash --login -ic "tmux-sessions '$SESSION'"'
+    AUTOSSH_GATETIME=0 exec autossh -M0 -t -o ServerAliveCountMax=2 -o ServerAliveInterval=5 -o ConnectTimeout=5 -o BatchMode=yes "$SERVER" "/bin/bash --login -ic \"tmux-sessions '$SESSION'\""
   fi
-elif [[ -n $SESSION ]]; then
-  if [ "$HERDR_ENV" = "1" ]; then
-    herdr_switch_session
+elif [ -n "$SESSION" ]; then
+  if in_rex; then
+    rex_switch_session "" "$SESSION"
   else
-    # new session if session is not available
-    tmux_running=$(pgrep tmux)
-    if [[ -z $TMUX ]] && [[ -z $tmux_running ]]; then
-      tmux new-session -A -D -s $SESSION
-    else
-      if ! tmux has-session -t $SESSION 2> /dev/null; then
-        WORKING_DIRECTORY=$PROJECTS/$SESSION
-        INITIAL_FILE="~/.dotfiles/tmux/sessions/$SESSION.tmux.conf"
-        if [[ -f "$INITIAL_FILE" ]]; then
-          INITIAL_COMMAND="tmux source-file $INTIALL_FILE"
-        fi
-        if [[ ! -d "$WORKING_DIRECTORY" ]]; then
-          WORKING_DIRECTORY="~"
-        fi
-        tmux new-session -ds $SESSION -c $WORKING_DIRECTORY $INTIAL_COMMAND
+    ensure_tmux_server
+    if ! tmux has-session -t "$SESSION" 2> /dev/null; then
+      WORKING_DIRECTORY="$HOME"
+      if [ -n "${PROJECTS:-}" ] && [ -d "$PROJECTS/$SESSION" ]; then
+        WORKING_DIRECTORY="$PROJECTS/$SESSION"
       fi
-      if [[ -z $TMUX ]]; then
-        tmux new-session -A -D -s $SESSION
+      INITIAL_FILE="$HOME/.dotfiles/tmux/sessions/$SESSION.tmux.conf"
+      if [ -f "$INITIAL_FILE" ]; then
+        tmux new-session -ds "$SESSION" -c "$WORKING_DIRECTORY"
+        tmux source-file "$INITIAL_FILE"
       else
-        tmux switch-client -t $SESSION
+        tmux new-session -ds "$SESSION" -c "$WORKING_DIRECTORY"
       fi
+    fi
+    if [ -z "$TMUX" ]; then
+      tmux attach-session -t "$SESSION"
+    else
+      tmux switch-client -t "$SESSION"
     fi
   fi
 fi

@@ -7,12 +7,31 @@ if [ -z "$word" ]; then
 fi
 
 if [ -z "$word" ]; then
-  tmux command-prompt -p "Word:" 'run-shell "tmux-vocab %%"'
+  if [ -n "${REX_BLOCK:-}" ] && [ -z "${TMUX:-}" ]; then
+    read -r -p 'Word: ' word
+  else
+    tmux command-prompt -p "Word:" 'run-shell "tmux-vocab %%"'
+    exit 0
+  fi
+fi
+[ -n "$word" ] || exit 0
+
+definition=$(dict COWL "$word" | htmlq ".gdc" | html2text -utf8)
+pronunciation=$(dict COWL "$word" | htmlq ".hwrap .ipa" | html2text -utf8)
+
+if [ -n "${REX_BLOCK:-}" ] && [ -z "${TMUX:-}" ]; then
+  printf -v quoted_word '%q' "$word"
+  {
+    printf '%s\n' "$definition" "$pronunciation"
+    printf '%s\n' '---'
+    printf '(a) Apple\n(c) Cambridge\n(o) Oxford\n(w) Webster\n'
+  } | fzf --layout=reverse --no-sort --header "$word" \
+    --bind "a:execute-silent(ws apple $quoted_word)+abort" \
+    --bind "c:execute-silent(ws cambridge $quoted_word)+abort" \
+    --bind "o:execute-silent(ws oxford $quoted_word)+abort" \
+    --bind "w:execute-silent(ws webster $quoted_word)+abort"
   exit 0
 fi
-
-definition=$(dict COWL $word | htmlq ".gdc" | html2text -utf8)
-pronunciation=$(dict COWL $word | htmlq ".hwrap .ipa" | html2text -utf8)
 
 menu_cmd=(tmux display-menu -x R -y W -T "#[align=centre, fg=orange]󰗊 ${word} ")
 menu_cmd+=("")

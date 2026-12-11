@@ -10,41 +10,26 @@ function open_in_tmux {
   tmux send-keys -t :vim ":$line" C-m
 }
 
-function open_in_herdr {
-  # popup/pane/shell custom commands only receive HERDR_ACTIVE_* vars, not HERDR_WORKSPACE_ID
-  local workspace="${HERDR_WORKSPACE_ID:-$HERDR_ACTIVE_WORKSPACE_ID}"
-  local tab_id
-  tab_id=$(herdr tab list --workspace "$workspace" \
-    | jq -r '.result.tabs[] | select(.label == "vim") | .tab_id' | head -1)
-
-  local pane_id
-  if [ -n "$tab_id" ]; then
-    pane_id=$(herdr pane list --workspace "$workspace" \
-      | jq -r --arg tab "$tab_id" '.result.panes[] | select(.tab_id == $tab) | .pane_id' | head -1)
-    herdr tab focus "$tab_id" > /dev/null
-  else
-    local created
-    created=$(herdr tab create --workspace "$workspace" --cwd "$PWD" --label vim --focus)
-    tab_id=$(echo "$created" | jq -r '.result.tab.tab_id')
-    pane_id=$(echo "$created" | jq -r '.result.root_pane.pane_id')
-    herdr pane run "$pane_id" "vim" > /dev/null
-    sleep 0.3
-  fi
-
-  herdr pane send-text "$pane_id" ":e $file" > /dev/null
-  herdr pane send-keys "$pane_id" enter > /dev/null
-  herdr pane send-text "$pane_id" ":$line" > /dev/null
-  herdr pane send-keys "$pane_id" enter > /dev/null
-}
-
 function open_in_rex {
-  rex window new vim -c "$PWD" -- vim "+$line" "$file"
+  local view window_id pane_id created
+  view=$(rex window ls -s "${REX_TARGET_BLOCK:-$REX_BLOCK}" --json) || return
+  window_id=$(printf '%s' "$view" | jq -r '.windows[] | select(.label == "vim") | .window_id' | head -1)
+  if [ -n "$window_id" ]; then
+    pane_id=$(printf '%s' "$view" | jq -r --arg id "$window_id" \
+      '.windows[] | select(.window_id == $id) | .focused_block_id')
+    rex focus -s "${REX_TARGET_BLOCK:-$REX_BLOCK}" "$window_id" > /dev/null
+    rex send -b "$pane_id" ":e $file"
+    rex send-key -b "$pane_id" enter
+    rex send -b "$pane_id" ":$line"
+    rex send-key -b "$pane_id" enter
+  else
+    created=$(rex window new vim -c "$PWD" --json -- vim "+$line" "$file") || return
+    [ -n "$created" ]
+  fi
 }
 
-if [ "$HERDR_ENV" = "1" ]; then
-  open_in_herdr
-elif [ -n "$REX_BLOCK" ] && [ -z "$TMUX" ]; then
+if [ -n "${REX_BLOCK:-}" ] && [ -z "${TMUX:-}" ]; then
   open_in_rex
-elif [ -n "$TMUX" ]; then
+elif [ -n "${TMUX:-}" ]; then
   open_in_tmux
 fi

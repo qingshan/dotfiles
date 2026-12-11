@@ -54,13 +54,41 @@ if [[ ${#hosts[@]} -eq 0 ]]; then
 fi
 
 controller=${hosts[0]}
-tile="tiled"
+
+if [ -n "${REX_BLOCK:-}" ] && [ -z "${TMUX:-}" ]; then
+  block_ids=()
+  created=$(rex window new "$cluster" -c "${directory:-$PWD}" --json -- ssh -- "$controller")
+  block_ids+=("$(printf '%s' "$created" | jq -er '.block_ids[0]')")
+  anchor=${block_ids[0]}
+  remaining=$((${#hosts[@]} - 1))
+  for node in "${hosts[@]:1}"; do
+    ratio=$((100 / (remaining + 1)))
+    created=$(rex split -b "$anchor" --split=below --ratio "$ratio" \
+      -c "${directory:-$PWD}" --label "$node" --json -- ssh -- "$node")
+    pane=$(printf '%s' "$created" | jq -er '.block_ids[0]')
+    block_ids+=("$pane")
+    anchor=$pane
+    remaining=$((remaining - 1))
+  done
+  sleep 0.3
+  for pane in "${block_ids[@]}"; do
+    if [ -n "$directory" ]; then
+      printf -v cd_command 'cd -- %q' "$directory"
+      rex send -b "$pane" "$cd_command"
+      rex send-key -b "$pane" enter
+    fi
+    rex send -b "$pane" "$action"
+    rex send-key -b "$pane" enter
+  done
+  rex focus "${block_ids[0]}" > /dev/null
+  exit 0
+fi
 
 printf -v ssh_command 'ssh -- %q' "$controller"
 tmux new-window "$ssh_command"
 tmux rename-window "$cluster"
 sleep 0.2
-if [ -n "${directory}" ]; then
+if [ -n "$directory" ]; then
   printf -v cd_command 'cd -- %q' "$directory"
   tmux send-keys "$cd_command" Enter
 fi
@@ -68,13 +96,11 @@ for node in "${hosts[@]:1}"; do
   printf -v ssh_command 'ssh -- %q' "$node"
   tmux split-window "$ssh_command"
   sleep 0.2
-  if [ -n "${directory}" ]; then
-    tmux send-keys "$cd_command" Enter
-  fi
-  tmux select-layout $tile
+  [ -z "$directory" ] || tmux send-keys "$cd_command" Enter
+  tmux select-layout tiled
 done
 sleep 0.2
 tmux select-pane -t 1
 tmux set-window-option synchronize-panes on
-tmux set-hook pane-exited "select-layout tiled"
+tmux set-hook pane-exited 'select-layout tiled'
 tmux send-keys "$action" Enter

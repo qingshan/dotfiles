@@ -47,9 +47,8 @@ function build_menu_items {
   menu_items+=('Quit' 'q' '')
 }
 
-# same items as build_menu_items, but with plain shell commands instead of tmux commands
-# (no run-shell wrapper, no clock-mode: there's no herdr equivalent)
-function build_herdr_menu_items {
+# Same items with plain shell commands for Rex (which has no clock-mode).
+function build_rex_menu_items {
   menu_items+=('Copilot' 'c' 'tmux-run -t center copilot')
   menu_items+=('Gemini' 'g' 'tmux-run -t center gemini')
   menu_items+=('Btop' 'b' 'tmux-run -t center btop')
@@ -60,7 +59,7 @@ function build_herdr_menu_items {
 }
 
 # render (label key command) triples as an fzf list with single-keystroke shortcuts, the
-# herdr equivalent of tmux's display-menu: each key is bound to execute-silent its command
+# Rex equivalent of tmux's display-menu: each key is bound to execute-silent its command
 # and immediately close, instead of fuzzy-searching/typing to select. enter also works: it
 # runs whichever item is currently highlighted (navigated to via arrow keys)
 function fzf_hotkey_menu {
@@ -97,10 +96,10 @@ function fzf_hotkey_menu {
   rm -f "$tmpfile"
 }
 
-if [ "$HERDR_ENV" = "1" ] || { [ -n "$REX_BLOCK" ] && [ -z "$TMUX" ]; }; then
+if [ -n "${REX_BLOCK:-}" ] && [ -z "${TMUX:-}" ]; then
   case $cmd in
     menu)
-      build_herdr_menu_items
+      build_rex_menu_items
       fzf_hotkey_menu
       ;;
     *)

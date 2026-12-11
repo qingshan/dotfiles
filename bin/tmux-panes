@@ -1,8 +1,37 @@
-#!/bin/bash
+#!/usr/bin/env bash
+
+if [ -n "${REX_BLOCK:-}" ] && [ -z "${TMUX:-}" ]; then
+  rex ls --json 2> /dev/null | jq -r '.sessions[] | [.session_id, .label] | @tsv' \
+    | while IFS=$'\t' read -r session_id session_label; do
+      rex block ls -s "$session_id" --json 2> /dev/null \
+        | jq -r --arg session_id "$session_id" --arg session_label "$session_label" '
+          .blocks[]
+          | [$session_label + ":" + .label, .block_id, $session_id, .window_id]
+          | @tsv
+        '
+    done \
+    | fzf --layout=reverse --cycle --delimiter=$'\t' --with-nth=1 \
+      --preview-window right:75% \
+      --preview='rex capture -b "$(echo {} | cut -f 2)" --format=vt --trim' \
+    | while IFS=$'\t' read -r _ block_id session_id window_id; do
+      rex focus -s "$session_id" "$window_id" > /dev/null
+      rex focus -s "$session_id" -w "$window_id" "$block_id" > /dev/null
+      client=$(rex block inspect "${REX_TARGET_BLOCK:-$REX_BLOCK}" --json 2> /dev/null \
+        | jq -r '.block.owner // empty')
+      if [ -z "$client" ]; then
+        client=$(rex client ls --json 2> /dev/null \
+          | jq -r '[.clients[] | select(.info.kind == "app")][0].client_id // empty')
+      fi
+      [ -z "$client" ] || rex -C "$client" do session.select \
+        session_id="$session_id" window_id="$window_id" > /dev/null
+    done
+  exit $?
+fi
 
 tmux list-windows -a -F '#{session_name}:#{window_index}|#{window_name}' \
-	| grep -v "^popup:" \
-        | column -s '|' -t \
-        | fzf --layout=reverse --cycle --preview-window right:75% --preview='echo {} | cut -d " " -f 1 | xargs tmux capture-pane -p -e -N -t' \
-        | cut -d ' ' -f 1 \
-        | xargs -r tmux switch-client -t
+  | grep -v '^popup:' \
+  | column -s '|' -t \
+  | fzf --layout=reverse --cycle --preview-window right:75% \
+    --preview='echo {} | cut -d " " -f 1 | xargs tmux capture-pane -p -e -N -t' \
+  | cut -d ' ' -f 1 \
+  | xargs -r tmux switch-client -t
