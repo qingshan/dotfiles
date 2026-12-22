@@ -60,7 +60,7 @@ through Rex actions.
 - `Cmd+R` - project menu: build/run/test commands for the current project,
   opening the result in the right pane
 - `Cmd+Shift+R` - pick from the full project command list
-- `Cmd+P` - apps menu: Copilot, Gemini, Btop, Lazygit, Popup, or Yue
+- `Cmd+P` - apps menu: Copilot, Btop, Lazygit, or Yue (plus Clock in tmux)
 - `Cmd+Shift+P` - pick a general command and open it in the right pane
 - `Cmd+X` - Alacritty: tmux pane/tab menu; Rex: command palette
 - `Cmd+Shift+X` - close all other panes in the tab
