@@ -12,8 +12,9 @@ set -gx NOTES_PATH ~/.notes
 set -gx BOOKS_PATH ~/Public/Books
 set -gx MOVIES_PATH ~/Public/Movies
 
-# quick jump projects
-set -gx CDPATH . ~/work ~/code
+# quick jump projects (unexported: an inherited CDPATH makes `cd` in bash
+# scripts print paths and jump to the wrong directory)
+set -gu CDPATH . ~/work ~/code
 
 # docker
 set -gx DOCKER (if command -q container; echo "container"; else; echo "docker"; end)
@@ -325,6 +326,7 @@ abbr --add dcuf 'docker compose up -f'
 # Worktrunk
 if command -v wt &> /dev/null
   function wtc -a base name -d "Create worktree from base branch"
+    git fetch origin
     wt switch --create $name --base origin/$base
   end
   function wtpr -a pr -d "Create worktree from PR (number or URL; picker if omitted)"
@@ -333,6 +335,7 @@ if command -v wt &> /dev/null
       return
     end
     string match -qr '^\d+$' -- $pr; and set pr pr:$pr
+    git fetch origin
     wt switch $pr
   end
   function wtu -d "Update worktree"
@@ -389,7 +392,7 @@ end
 
 # ports
 function ports -a port
-  if set -q port
+  if test -n "$port"
     sudo lsof -iTCP:$port -sTCP:LISTEN -n -P
   else
     sudo lsof -iTCP -sTCP:LISTEN -n -P
