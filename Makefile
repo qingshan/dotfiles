@@ -3,6 +3,12 @@ GIT_MAIL = qs@qingshan.dev
 
 OS := $(shell uname -s | tr A-Z a-z)
 
+# Tools installed by an earlier recipe (brew, mise and its shims) must be found
+# by later ones in the same run. macOS ships make 3.81, which looks commands up
+# in its own PATH unless recipes go through a shell it does not recognize.
+SHELL := /usr/bin/env bash
+export PATH := $(HOME)/.local/share/mise/shims:$(HOME)/.local/bin:/opt/homebrew/bin:/usr/local/bin:$(PATH)
+
 .PHONY: install
 install: setup tools
 
@@ -16,8 +22,11 @@ dotfiles-bootstrap:
 	@ln -snf ${HOME}/.dotfiles/mise/config.toml ${HOME}/.config/mise/config.toml
 
 .PHONY: bootstrap
-bootstrap: dotfiles-bootstrap
+bootstrap: mise-tools
 	mise dotfiles apply --yes ${HOME}/.config/mise/config.toml
+
+.PHONY: mise-tools
+mise-tools: dotfiles-bootstrap
 	mise install
 
 .PHONY: setup
@@ -26,18 +35,28 @@ setup: setup-$(OS) bootstrap
 
 .PHONY: setup-darwin
 setup-darwin:
+	bash ./macos/bootstrap.sh
 
 .PHONY: setup-linux
 setup-linux:
-	@if [ -f /etc/redhat-release ]; then sh ./linux/redhat/setup.sh; fi
-	@if [ -f /etc/debian_version ]; then sh ./linux/debian/setup.sh; fi
-	@if command -v omarchy >/dev/null 2>&1; then sh ./linux/omarchy/setup.sh; fi
+	@if [ -f /etc/redhat-release ]; then bash ./linux/redhat/setup.sh; fi
+	@if [ -f /etc/debian_version ]; then bash ./linux/debian/setup.sh; fi
+	@if command -v omarchy >/dev/null 2>&1; then bash ./linux/omarchy/setup.sh; fi
 
 .PHONY: tools
 tools: shells tmux rex git vim zk dirs
 
+# Distros create default shell files, which mise refuses to overwrite.
+.PHONY: backup-shells
+backup-shells:
+	@for f in .profile .bashrc .bash_profile .zshrc .zprofile; do \
+		if [ -f "$(HOME)/$$f" ] && [ ! -L "$(HOME)/$$f" ]; then \
+			mv -v "$(HOME)/$$f" "$(HOME)/$$f.$$(date +%Y%m%d%H%M%S).bak" || exit 1; \
+		fi; \
+	done
+
 .PHONY: shells
-shells: dotfiles-bootstrap
+shells: dotfiles-bootstrap backup-shells
 	mise dotfiles apply --yes \
 		${HOME}/.profile \
 		${HOME}/.bashrc ${HOME}/.bash_profile \
@@ -51,7 +70,9 @@ tmux: dotfiles-bootstrap
 .PHONY: rex
 rex: dotfiles-bootstrap
 	mise dotfiles apply --yes ${HOME}/.config/rex/init.lua
-	rex config reload
+	@if command -v rex >/dev/null 2>&1; then \
+		rex config reload || echo "rex: config not reloaded (is Rex running?)" >&2; \
+	fi
 
 .PHONY: git
 git:
@@ -64,7 +85,7 @@ vim: dotfiles-bootstrap
 	mise dotfiles apply --yes ${HOME}/.vimrc
 	curl -fLo ~/.vim/autoload/plug.vim --create-dirs https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
 	vim +PlugInstall +qall
-	nvim --headless "+Lazy! update" +qa
+	@if command -v nvim >/dev/null 2>&1; then nvim --headless "+Lazy! update" +qa; fi
 
 .PHONY: zk
 zk: dotfiles-bootstrap
@@ -100,10 +121,6 @@ terminal: alacritty rex
 alacritty: dotfiles-bootstrap
 	mise dotfiles apply --yes ${HOME}/.config/alacritty/alacritty.toml
 
-.PHONY: rex
-rex: dotfiles-bootstrap
-	mise dotfiles apply --yes ${HOME}/.config/rex/init.lua
-
 .PHONY: editor
 editor: ideavim
 
@@ -119,11 +136,11 @@ skhd: dotfiles-bootstrap
 
 .PHONY: desktop-darwin
 desktop-darwin: terminal editor skhd
-	@sh ./macos/setup.sh
+	@bash ./macos/setup.sh
 
 .PHONY: desktop-linux
 desktop-linux: terminal editor
-	@if command -v omarchy >/dev/null 2>&1; then sh ./omarchy/setup.sh; fi
+	@if command -v omarchy >/dev/null 2>&1; then bash ./omarchy/setup.sh; fi
 
 .PHONY: test
 test: server-test desktop-test
