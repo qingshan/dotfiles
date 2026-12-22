@@ -35,25 +35,21 @@ cd "$directory" || exit $?
 
 function build_menu_items {
   menu_items+=('Copilot' 'c' 'run-shell "tmux-run -t center copilot"')
-  menu_items+=('Gemini' 'g' 'run-shell "tmux-run -t center gemini"')
   menu_items+=('')
   menu_items+=('Btop' 'b' 'run-shell "tmux-run -t center btop"')
   menu_items+=('Lazygit' 'l' 'run-shell "tmux-run -t center lazygit"')
   menu_items+=('')
-  menu_items+=('Popup' 'p' 'run-shell "tmux-run -t popup popup -- tmux-popup"')
   menu_items+=('Yue' 'y' 'run-shell "tmux-run -t top yue -- tmux-fortune"')
   menu_items+=('')
-  menu_items+=('Clock' 'c' 'clock-mode')
+  menu_items+=('Clock' 't' 'clock-mode')
   menu_items+=('Quit' 'q' '')
 }
 
 # Same items with plain shell commands for Rex (which has no clock-mode).
 function build_rex_menu_items {
   menu_items+=('Copilot' 'c' 'tmux-run -t center copilot')
-  menu_items+=('Gemini' 'g' 'tmux-run -t center gemini')
   menu_items+=('Btop' 'b' 'tmux-run -t center btop')
   menu_items+=('Lazygit' 'l' 'tmux-run -t center lazygit')
-  menu_items+=('Popup' 'p' 'tmux-run -t popup popup -- tmux-popup')
   menu_items+=('Yue' 'y' 'tmux-run -t top yue -- tmux-fortune')
   menu_items+=('Quit' 'q' '')
 }

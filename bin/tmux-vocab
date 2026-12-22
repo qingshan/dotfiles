@@ -16,6 +16,20 @@ if [ -z "$word" ]; then
 fi
 [ -n "$word" ] || exit 0
 
+missing=()
+for tool in dict htmlq html2text; do
+  command -v "$tool" >/dev/null 2>&1 || missing+=("$tool")
+done
+if [ ${#missing[@]} -gt 0 ]; then
+  message="tmux-vocab: not installed: ${missing[*]}"
+  if [ -n "${TMUX:-}" ]; then
+    tmux display-message -d 4000 "$message"
+  else
+    echo "$message" >&2
+  fi
+  exit 1
+fi
+
 definition=$(dict COWL "$word" | htmlq ".gdc" | html2text -utf8)
 pronunciation=$(dict COWL "$word" | htmlq ".hwrap .ipa" | html2text -utf8)
 

@@ -1,87 +1,95 @@
 #!/usr/bin/env bash
-# Verify every `ln -s...f SOURCE TARGET` recipe declared in this repo's
-# Makefiles actually matches what's on disk: the target exists, is a
-# symlink, points at the exact SOURCE the Makefile declares, and that
-# SOURCE resolves to a real file. Catches drift between the Makefile and
-# reality (e.g. a symlink fixed by hand without updating the recipe) and
-# broken/missing links after a fresh checkout or manual edits.
+# Verify that dotfiles on disk match what this repo declares.
+#
+# Usage: dotfiles-doctor [target...]
+#
+# Entries in mise/config.toml's [dotfiles] table are checked by mise. The
+# optional private local/Makefile still links files itself, so its
+# `ln -s...f SOURCE TARGET` recipes are checked here. With targets, only those
+# mise entries are checked. Exits 1 if anything is missing or wrong.
 
 set -uo pipefail
+unset CDPATH
 
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-OS=$(uname -s | tr 'A-Z' 'a-z')
 
 ok=0
 fail=0
-warn=0
 
-# Makefiles to scan, relative to $DOTFILES_DIR. local/Makefile is optional
-# (private dotfiles-local repo may not be checked out on every machine).
-makefiles=("Makefile")
-[ -f "$DOTFILES_DIR/local/Makefile" ] && makefiles+=("local/Makefile")
-
-status() {
-  local mark=$1 color=$2 msg=$3
-  printf '%b%s%b %s\n' "$color" "$mark" '\033[0m' "$msg"
-}
-
-check_link() {
-  local source=$1 target=$2
-
-  if [ ! -e "$target" ] && [ ! -L "$target" ]; then
-    status "✗" '\033[31m' "missing: $target (expected -> $source)"
-    fail=$((fail + 1))
-    return
-  fi
-
-  if [ ! -L "$target" ]; then
-    status "!" '\033[33m' "not a symlink: $target (expected -> $source)"
-    warn=$((warn + 1))
-    return
-  fi
-
-  local actual
-  actual=$(readlink "$target")
-  if [ "$actual" != "$source" ]; then
-    status "✗" '\033[31m' "wrong target: $target -> $actual (Makefile expects -> $source)"
-    fail=$((fail + 1))
-    return
-  fi
-
-  # Resolve SOURCE relative to the symlink's own directory, same as the
-  # kernel does, to confirm it isn't dangling.
-  local target_dir resolved
-  target_dir=$(dirname "$target")
-  resolved="$target_dir/$source"
-  if [ ! -e "$resolved" ]; then
-    status "✗" '\033[31m' "dangling: $target -> $source (no such file: $resolved)"
-    fail=$((fail + 1))
-    return
-  fi
-
-  status "✓" '\033[32m' "$target -> $source"
+pass() {
+  printf '\033[32m✓\033[0m %s\n' "$1"
   ok=$((ok + 1))
 }
 
-for makefile in "${makefiles[@]}"; do
-  echo "== $makefile =="
+broken() {
+  printf '\033[31m✗\033[0m %s\n' "$1"
+  fail=$((fail + 1))
+}
+
+check_mise() {
+  local out rc
+  if ! command -v mise >/dev/null 2>&1; then
+    broken "mise is not installed"
+    return
+  fi
+  out=$(mise dotfiles status --missing --verbose --no-truncate "$@")
+  rc=$?
+  # The entries come first; the history sections after the blank line are noise.
+  printf '%s\n' "$out" | sed '/^$/,$d'
+  if [ "$rc" -eq 0 ]; then
+    pass "mise dotfiles are applied"
+  else
+    broken "mise dotfiles need attention (fix with: mise dotfiles apply)"
+  fi
+}
+
+check_link() {
+  local source=$1 target=$2 actual
+
+  if [ ! -L "$target" ]; then
+    if [ -e "$target" ]; then
+      broken "not a symlink: $target (expected -> $source)"
+    else
+      broken "missing: $target (expected -> $source)"
+    fi
+    return
+  fi
+
+  actual=$(readlink "$target")
+  if [ "$actual" != "$source" ]; then
+    broken "wrong target: $target -> $actual (expected -> $source)"
+  elif [ ! -e "$target" ]; then
+    broken "dangling: $target -> $source"
+  else
+    pass "$target -> $source"
+  fi
+}
+
+expand_home() {
+  local path=$1
+  path=${path//\$\{HOME\}/$HOME}
+  path=${path//\$(HOME)/$HOME}
+  printf '%s' "$path"
+}
+
+check_makefile() {
+  local line
+  local link='^[[:space:]]*@?ln[[:space:]]+-[a-zA-Z]*s[a-zA-Z]*[[:space:]]+([^[:space:]]+)[[:space:]]+([^[:space:]]+)[[:space:]]*$'
   while IFS= read -r line; do
-    # Match recipe lines like: ln -snf SOURCE TARGET / ln -vsf SOURCE TARGET
-    [[ "$line" =~ ^[[:space:]]*ln[[:space:]]+-[a-zA-Z]*s[a-zA-Z]*f[[:space:]]+([^[:space:]]+)[[:space:]]+([^[:space:]]+)[[:space:]]*$ ]] || continue
-    source=${BASH_REMATCH[1]}
-    target=${BASH_REMATCH[2]}
+    [[ $line =~ $link ]] || continue
+    check_link "$(expand_home "${BASH_REMATCH[1]}")" "$(expand_home "${BASH_REMATCH[2]}")"
+  done < "$1"
+}
 
-    # Expand the handful of Makefile variables/functions these recipes use.
-    source=${source//\$(OS)/$OS}
-    target=${target//\$\{HOME\}/$HOME}
-    target=${target//\$(HOME)/$HOME}
+echo "== mise dotfiles =="
+check_mise "$@"
 
-    check_link "$source" "$target"
-  done < "$DOTFILES_DIR/$makefile"
+if [ $# -eq 0 ] && [ -f "$DOTFILES_DIR/local/Makefile" ]; then
   echo
-done
+  echo "== local/Makefile =="
+  check_makefile "$DOTFILES_DIR/local/Makefile"
+fi
 
-echo "== summary =="
-printf '%d ok, %d broken, %d warnings\n' "$ok" "$fail" "$warn"
-
+echo
+printf '%d ok, %d broken\n' "$ok" "$fail"
 [ "$fail" -eq 0 ]

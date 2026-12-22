@@ -61,15 +61,21 @@ servers() {
   echo "$list" | tr ' ' '\n' | awk 'NF { print "@" $1 }'
 }
 
+# Print the highlighted entry, or the typed text when nothing matches (a new
+# session). alt-enter always takes the typed text, to create a session whose
+# name is part of an existing one. +0 +1 undo --exit-0/--select-1 inherited from
+# FZF_DEFAULT_OPTS, which would leave no chance to type a name.
 search() {
-  local result query selection
+  local result rc
   result=$(grep -v '^$' \
-    | fzf --no-sort --prompt '  ' --pointer='➤ ' --marker='➤' \
-      --header='enter: select or create session' \
-      --print-query) || return $?
-  query=${result%%$'\n'*}
-  selection=${result#*$'\n'}
-  printf '%s\n' "${query:-$selection}"
+    | fzf +0 +1 --no-sort --prompt '  ' --pointer='➤ ' --marker='➤' \
+      --header='enter: select, or create if no match / alt-enter: create' \
+      --bind 'alt-enter:print-query' \
+      --print-query)
+  rc=$?
+  # 0: selected, 1: no match (only the query is printed), others: aborted
+  [ "$rc" -le 1 ] || return "$rc"
+  printf '%s\n' "${result##*$'\n'}"
 }
 
 search_sessions() {
