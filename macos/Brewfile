@@ -37,13 +37,10 @@ brew "mise"
 brew "rargs"
 brew "fortune"
 # publish
-brew "yt-dlp"
 brew "asciinema"
 brew "agg"
 # container
 brew "container"
-# notes
-brew "zk"
 # fonts
 cask "font-jetbrains-mono"
 cask "font-jetbrains-mono-nerd-font"
@@ -57,7 +54,6 @@ cask "iina"
 cask "keycastr"
 cask "hyperkey"
 brew "asmvik/formulae/skhd"
-cask "socsieng/tap/sendkeys"
 # development
 cask "intellij-idea"
 cask "obsidian"
