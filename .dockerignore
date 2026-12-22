@@ -1,0 +1,8 @@
+# Private machine config (SSH keys, tokens): must never enter an image.
+local/
+**/id_rsa*
+**/id_ecdsa*
+**/id_ed25519*
+
+.git/
+TODO*

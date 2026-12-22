@@ -27,7 +27,7 @@ RUN groupadd --gid 1000 qingshan && \
 COPY --chown=qingshan:qingshan Makefile /home/qingshan/.dotfiles/Makefile
 COPY --chown=qingshan:qingshan mise /home/qingshan/.dotfiles/mise
 COPY --chown=qingshan:qingshan linux /home/qingshan/.dotfiles/linux
-RUN sudo -H -u qingshan make -C /home/qingshan/.dotfiles bootstrap
+RUN sudo -H -u qingshan make -C /home/qingshan/.dotfiles setup-linux mise-tools
 
 COPY --chown=qingshan:qingshan . /home/qingshan/.dotfiles
 RUN sudo -H -u qingshan make -C /home/qingshan/.dotfiles
