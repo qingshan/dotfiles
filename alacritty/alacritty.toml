@@ -62,20 +62,20 @@ bindings = [
   # ----- navigate panes -----
   { key = "B",        mods = "Command",       chars = "\u001c;"           }, # back to last pane
   { key = "H",        mods = "Command",       chars = "\u001ch"           }, # go to the pane left
-  { key = "J",        mods = "Command",       chars = "\u001cj"           }, # go to the pane above
-  { key = "K",        mods = "Command",       chars = "\u001ck"           }, # go to the pane below
+  { key = "J",        mods = "Command",       chars = "\u001cj"           }, # go to the pane below
+  { key = "K",        mods = "Command",       chars = "\u001ck"           }, # go to the pane above
   { key = "L",        mods = "Command",       chars = "\u001cl"           }, # go to the pane right
 
   # ----- resize panes -----
   { key = "H",        mods = "Command|Shift", chars = "\u001cH"           }, # resize the current pane left
-  { key = "J",        mods = "Command|Shift", chars = "\u001cJ"           }, # resize the current pane above
-  { key = "K",        mods = "Command|Shift", chars = "\u001cK"           }, # resize the current pane below
+  { key = "J",        mods = "Command|Shift", chars = "\u001cJ"           }, # resize the current pane down
+  { key = "K",        mods = "Command|Shift", chars = "\u001cK"           }, # resize the current pane up
   { key = "L",        mods = "Command|Shift", chars = "\u001cL"           }, # resize the current pane right
 
   # ----- swap panes -----
   { key = "H",        mods = "Command|Alt", chars = "\u001c\u0008"        }, # swap the current pane with left pane
-  { key = "J",        mods = "Command|Alt", chars = "\u001c\u000a"        }, # swap the current pane with above pane
-  { key = "K",        mods = "Command|Alt", chars = "\u001c\u000b"        }, # swap the current pane with below pane
+  { key = "J",        mods = "Command|Alt", chars = "\u001c\u000a"        }, # swap the current pane with below pane
+  { key = "K",        mods = "Command|Alt", chars = "\u001c\u000b"        }, # swap the current pane with above pane
   { key = "L",        mods = "Command|Alt", chars = "\u001c\u000c"        }, # swap the current pane with right pane
 
   # ----- shell enhencements -----
