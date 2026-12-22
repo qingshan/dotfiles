@@ -6,6 +6,7 @@ sudo dnf install -y epel-release
 sudo dnf install -y make \
   ca-certificates \
   unzip \
+  libatomic \
   rsync \
   xz \
   curl \
@@ -29,6 +30,7 @@ if ! command -v fish >/dev/null 2>&1; then
   curl -fsSL "https://github.com/fish-shell/fish-shell/releases/download/$FISH_VERSION/fish-$FISH_VERSION-linux-$fish_arch.tar.xz" | sudo tar -xJ -C /usr/local/bin
 fi
 
+# node, installed by mise, needs libatomic (above).
 # mise (manages node, python, go, and various CLI tools:
 # fzf, ripgrep, fd, zoxide, tmux, gh, starship, rust, just, uv, etc.)
 echo "Install mise"
