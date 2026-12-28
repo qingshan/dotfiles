@@ -5,7 +5,7 @@ minimum_release_age = "1h"
 
 [tools]
 # languages
-rust = "stable"
+rust = { version = "stable", postinstall = "rustup default $MISE_TOOL_VERSION" }
 node = "lts"
 python = "latest"
 go = "latest"
