@@ -44,7 +44,7 @@ setup-linux:
 	@if command -v omarchy >/dev/null 2>&1; then bash ./linux/omarchy/setup.sh; fi
 
 .PHONY: tools
-tools: shells tmux rex git vim zk dirs
+tools: shells tmux rex git vim dirs
 
 # Distros create default shell files, which mise refuses to overwrite.
 .PHONY: backup-shells
@@ -86,10 +86,6 @@ vim: dotfiles-bootstrap
 	curl -fLo ~/.vim/autoload/plug.vim --create-dirs https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
 	vim +PlugInstall +qall
 	@if command -v nvim >/dev/null 2>&1; then nvim --headless "+Lazy! update" +qa; fi
-
-.PHONY: zk
-zk: dotfiles-bootstrap
-	mise dotfiles apply --yes ${HOME}/.config/zk
 
 .PHONY: dirs
 dirs:

@@ -62,7 +62,6 @@ glow = "latest"
 "~/.vimrc" = "~/.dotfiles/.vimrc"
 "~/.config/tmux/tmux.conf" = "~/.dotfiles/tmux/tmux.conf"
 "~/.config/rex/init.lua" = "~/.dotfiles/rex/init.lua"
-"~/.config/zk" = "~/.dotfiles/zk"
 "~/.config/mise/config.toml" = "~/.dotfiles/mise/config.toml"
 
 # terminal and editor

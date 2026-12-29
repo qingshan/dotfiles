@@ -132,8 +132,7 @@ Both alacritty and rex use iTerm2-like key bindings, go to [Terminal Cheatsheet]
 
 ### Notes
 
-- zk for cli notes: journal/inbox/notes
-- Obsidian for tech notes
+- Obsidian for work notes
 - Apple Notes for personal notes
 - mdbook for publish notes: [qingshan/notes](https://github.com/qingshan/notes)
 

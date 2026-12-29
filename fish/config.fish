@@ -8,7 +8,7 @@ end
 
 # env
 set -gx DOTFILES_PATH ~/.dotfiles
-set -gx NOTES_PATH ~/.notes
+set -gx NOTES_PATH ~/Documents/notes
 set -gx BOOKS_PATH ~/Public/Books
 set -gx MOVIES_PATH ~/Public/Movies
 
@@ -109,7 +109,7 @@ abbr --add cdd 'cd ~/Downloads'
 abbr --add cdp 'cd ~/Public'
 abbr --add cdf 'cd ~/.dotfiles'
 abbr --add cdh 'cd ~'
-abbr --add cdn 'cd ~/.notes'
+abbr --add cdn 'cd ~/Documents/notes'
 
 # directory
 abbr --add rmr 'rm -rf'
@@ -230,21 +230,23 @@ abbr --add tsm 'tmux-sessions main'
 abbr --add tsn 'tmux-sessions notes'
 abbr --add tsp 'tmux-sessions projects'
 
-# zk
-if command -q zk
-  set -gx ZK_NOTEBOOK_DIR $NOTES_PATH
-  abbr --add zin 'zk inbox'
-  abbr --add zii 'zk send'
-  abbr --add zie 'zk edit inbox'
-  abbr --add zir 'zk recent inbox'
-  abbr --add znn 'zk note'
-  abbr --add zni 'zk write'
-  abbr --add zne 'zk edit notes'
-  abbr --add znr 'zk recent notes'
-  abbr --add zjn 'zk journal'
-  abbr --add zje 'zk edit journal'
-  abbr --add zjr 'zk recent journal'
-  abbr --add zl 'zk last'
+# obsidian
+if command -q obsidian
+  # journal
+  abbr --add oj 'obsidian daily'
+  abbr --add ojr 'obsidian daily:read'
+  abbr --add oja --set-cursor 'obsidian daily:append content="%"'
+  abbr --add ojt --set-cursor 'obsidian daily:append content="- [ ] %"'
+  # new note
+  abbr --add oin --set-cursor 'obsidian create path="Inbox/%.md" open'
+  abbr --add onn --set-cursor 'obsidian create path="%.md" open'
+  # find and open
+  abbr --add oe 'obsidian open path=(obsidian files ext=md | fzf)'
+  abbr --add or 'obsidian open path=(obsidian recents | fzf)'
+  abbr --add ol 'obsidian open path=(obsidian recents | head -1)'
+  abbr --add os --set-cursor 'obsidian search:context query="%"'
+  # tasks
+  abbr --add ot 'obsidian tasks todo verbose'
 end
 
 if command -q tailscale
