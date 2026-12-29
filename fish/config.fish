@@ -8,7 +8,7 @@ end
 
 # env
 set -gx DOTFILES_PATH ~/.dotfiles
-set -gx NOTES_PATH ~/Documents/notes
+set -gx NOTES_PATH ~/Documents/Notes
 set -gx BOOKS_PATH ~/Public/Books
 set -gx MOVIES_PATH ~/Public/Movies
 
@@ -109,7 +109,7 @@ abbr --add cdd 'cd ~/Downloads'
 abbr --add cdp 'cd ~/Public'
 abbr --add cdf 'cd ~/.dotfiles'
 abbr --add cdh 'cd ~'
-abbr --add cdn 'cd ~/Documents/notes'
+abbr --add cdn 'cd ~/Documents/Notes'
 
 # directory
 abbr --add rmr 'rm -rf'
@@ -242,7 +242,7 @@ if command -q obsidian
   abbr --add onn --set-cursor 'obsidian create path="%.md" open'
   # find and open
   abbr --add oe 'obsidian open path=(obsidian files ext=md | fzf)'
-  abbr --add or 'obsidian open path=(obsidian recents | fzf)'
+  abbr --add oo 'obsidian open path=(obsidian recents | fzf)'
   abbr --add ol 'obsidian open path=(obsidian recents | head -1)'
   abbr --add os --set-cursor 'obsidian search:context query="%"'
   # tasks
