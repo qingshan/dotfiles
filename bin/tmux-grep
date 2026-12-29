@@ -5,7 +5,7 @@ rg --color=always --line-number --no-heading --smart-case "${*:-}" \
      --layout=reverse \
      --no-sort --prompt ' ' --pointer='➤ ' --marker='➤ ' \
      --border none \
-     --color "hl+:$ORANGE:reverse,hl:$FOREGROUND:reverse" \
+     --color 'hl+:#fe8019:reverse,hl:#ebdbb2:reverse' \
      --delimiter ':' \
      --height '100%' \
      --multi \
