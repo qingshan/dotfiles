@@ -249,6 +249,17 @@ if command -q obsidian
   abbr --add ot 'obsidian tasks todo verbose'
 end
 
+# rex
+if command -q rex
+  abbr --add xs 'tmux-sessions'
+  # run a command in a new tab or split
+  abbr --add xt 'rex run --'
+  abbr --add xv 'rex split --'
+  abbr --add xw 'rex split --split=below --ratio 30 --focus=false --keep-open --'
+  # open the pane's screen and scrollback in vim
+  abbr --add xe 'rex capture --trim | vim -'
+end
+
 if command -q tailscale
   # Tailscale
   abbr --add tsup 'sudo tailscale up'
