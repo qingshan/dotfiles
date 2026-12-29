@@ -91,17 +91,17 @@ search_all() {
 }
 
 rex_client() {
-  local server=("$@") owner
-  if [ "${#server[@]}" -eq 0 ] && [ -n "${REX_TARGET_BLOCK:-${REX_BLOCK:-}}" ]; then
+  local server_args=("$@") owner
+  if [ "${#server_args[@]}" -eq 0 ] && [ -n "${REX_TARGET_BLOCK:-${REX_BLOCK:-}}" ]; then
     owner=$(rex block inspect "${REX_TARGET_BLOCK:-$REX_BLOCK}" --json 2> /dev/null | jq -r '.block.owner // empty')
   fi
   if [ -n "$owner" ] \
-    && rex "${server[@]}" client ls --json 2> /dev/null \
+    && rex "${server_args[@]}" client ls --json 2> /dev/null \
       | jq -e --arg id "$owner" '.clients[] | select(.client_id == $id and .info.kind == "app")' > /dev/null; then
     echo "$owner"
     return
   fi
-  rex "${server[@]}" client ls --json 2> /dev/null \
+  rex "${server_args[@]}" client ls --json 2> /dev/null \
     | jq -r '[.clients[] | select(.info.kind == "app")][0].client_id // empty'
 }
 
@@ -116,9 +116,9 @@ rex_select_session() {
     return 1
   }
   if [ "$new_window" -eq 1 ]; then
-    rex "${server_args[@]}" -C "$client" do client.window.new > /dev/null
+    rex "${server_args[@]}" -C "$client" "do" client.window.new > /dev/null
   fi
-  rex "${server_args[@]}" -C "$client" do session.select session_id="$session_id" > /dev/null
+  rex "${server_args[@]}" -C "$client" "do" session.select session_id="$session_id" > /dev/null
 }
 
 rex_switch_session() {

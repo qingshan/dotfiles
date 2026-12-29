@@ -25,6 +25,7 @@ fzf = "latest"
 
 # development
 just = "latest"
+shellcheck = "latest"
 uv = "latest"
 
 # git and diff

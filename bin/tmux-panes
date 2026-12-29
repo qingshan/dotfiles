@@ -22,7 +22,7 @@ if [ -n "${REX_BLOCK:-}" ] && [ -z "${TMUX:-}" ]; then
         client=$(rex client ls --json 2> /dev/null \
           | jq -r '[.clients[] | select(.info.kind == "app")][0].client_id // empty')
       fi
-      [ -z "$client" ] || rex -C "$client" do session.select \
+      [ -z "$client" ] || rex -C "$client" "do" session.select \
         session_id="$session_id" window_id="$window_id" > /dev/null
     done
   exit $?

@@ -138,6 +138,11 @@ desktop-darwin: terminal editor skhd
 desktop-linux: terminal editor
 	@if command -v omarchy >/dev/null 2>&1; then bash ./omarchy/setup.sh; fi
 
+.PHONY: lint
+lint:
+	shellcheck -S warning $$(git grep -lE '^#!.*[/ ](ba)?sh$$')
+	@if command -v fish >/dev/null 2>&1; then fish --no-execute fish/config.fish; fi
+
 .PHONY: test
 test: server-test desktop-test
 
