@@ -18,12 +18,6 @@ For macOS or Debian desktop, one more step:
 make desktop
 ```
 
-For AI CLI tools, run:
-
-```shell
-make ai
-```
-
 ## Demos
 
 Terminal shortcuts:
@@ -151,7 +145,12 @@ Both alacritty and rex use iTerm2-like key bindings, go to [Terminal Cheatsheet]
 
 ## Test
 
-Use Docker on Linux or Apple container on macOS to build `linux/debian/Dockkerfile` to test dotfiles on latest version of Debian.
+Lint shell scripts and fish config:
+```shell
+make lint
+```
+
+Use Docker on Linux or Apple container on macOS to build `deploy/devpod/Dockerfile.server` and `deploy/devpod/Dockerfile.desktop` to test dotfiles on Debian.
 
 run server test
 ```shell
@@ -160,5 +159,5 @@ make server-test
 
 or run desktop test
 ```shell
-make deskop-test
+make desktop-test
 ```
