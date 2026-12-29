@@ -74,10 +74,11 @@ rex: dotfiles-bootstrap
 		rex config reload || echo "rex: config not reloaded (is Rex running?)" >&2; \
 	fi
 
+# Keep an existing identity: ~/.gitconfig may link to the private local/ one.
 .PHONY: git
 git:
-	git config --global user.name $(GIT_NAME)
-	git config --global user.email $(GIT_MAIL)
+	@git config --global user.name >/dev/null || git config --global user.name $(GIT_NAME)
+	@git config --global user.email >/dev/null || git config --global user.email $(GIT_MAIL)
 	git config --global push.default current
 
 .PHONY: vim
