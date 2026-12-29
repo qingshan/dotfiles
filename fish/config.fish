@@ -189,10 +189,6 @@ abbr --add bo 'brew outdated'
 abbr --add bog 'brew outdated --greedy --verbose'
 abbr --add bu 'brew upgrade --no-ask'
 
-# rustup
-abbr --add ru 'rustup update'
-abbr --add rc 'rustup check'
-
 # config
 abbr --add sf 'source ~/.config/fish/config.fish'
 abbr --add st 'tmux source ~/.config/tmux/tmux.conf'
@@ -274,6 +270,8 @@ abbr --add mrt 'mise run test'
 abbr --add mrc 'mise run clean'
 abbr --add mus 'mise self-update -y'
 abbr --add mut 'mise upgrade'
+abbr --add mo 'mise outdated'
+abbr --add mda 'mise dotfiles apply'
 
 # just
 if command -q just
@@ -302,39 +300,40 @@ abbr --add cw 'cargo watch -x "run"'
 abbr --add cdoc 'cargo doc'
 
 # Docker
-abbr --add dc 'docker container'
-abbr --add dce 'docker container exec -i -t'
-abbr --add dcr 'docker container run'
-abbr --add dcrn 'docker container run -i -t --name'
-abbr --add dcri 'docker container run -i -t --rm'
-abbr --add dcrm 'docker container rm -f'
-abbr --add dcpr 'docker container prune'
+if command -q docker
+  abbr --add dc 'docker container'
+  abbr --add dce 'docker container exec -i -t'
+  abbr --add dcr 'docker container run'
+  abbr --add dcrn 'docker container run -i -t --name'
+  abbr --add dcri 'docker container run -i -t --rm'
+  abbr --add dcrm 'docker container rm -f'
+  abbr --add dcpr 'docker container prune'
 
-abbr --add di 'docker image'
-abbr --add dils 'docker image ls'
-abbr --add dipr 'docker image prune'
-abbr --add dcps 'docker container ps'
-abbr --add dirm 'docker image rm'
-abbr --add dit 'docker image tag'
+  abbr --add di 'docker image'
+  abbr --add dils 'docker image ls'
+  abbr --add dcps 'docker container ps'
+  abbr --add dirm 'docker image rm'
+  abbr --add dit 'docker image tag'
 
-abbr --add deit 'docker exec -it'
-abbr --add dka 'docker kill (docker ps -q)'
-abbr --add dil 'docker image list'
-abbr --add dip 'docker image prune'
-abbr --add dipa 'docker image prune -a'
+  abbr --add deit 'docker exec -it'
+  abbr --add dka 'docker kill (docker ps -q)'
+  abbr --add dil 'docker image list'
+  abbr --add dip 'docker image prune'
+  abbr --add dipa 'docker image prune -a'
 
-# Docker Compose
-abbr --add dcd 'docker compose down'
-abbr --add dck 'docker compose kill'
-abbr --add dcl 'docker compose logs'
-abbr --add dclf 'docker compose logs -f'
-abbr --add dclft 'docker compose logs -f --tail'
-abbr --add dclt 'docker compose logs --tail'
-abbr --add dcS 'docker compose stop'
-abbr --add dcs 'docker compose start'
-abbr --add dcu 'docker compose up'
-abbr --add dcud 'docker compose up -d'
-abbr --add dcuf 'docker compose up -f'
+  # compose
+  abbr --add dcd 'docker compose down'
+  abbr --add dck 'docker compose kill'
+  abbr --add dcl 'docker compose logs'
+  abbr --add dclf 'docker compose logs -f'
+  abbr --add dclft 'docker compose logs -f --tail'
+  abbr --add dclt 'docker compose logs --tail'
+  abbr --add dcS 'docker compose stop'
+  abbr --add dcs 'docker compose start'
+  abbr --add dcu 'docker compose up'
+  abbr --add dcud 'docker compose up -d'
+  abbr --add dcuf --set-cursor 'docker compose -f % up'
+end
 
 # Worktrunk
 if command -v wt &> /dev/null
