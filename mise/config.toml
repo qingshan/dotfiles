@@ -73,4 +73,4 @@ glow = "latest"
 "~/.config/alacritty/alacritty.toml" = { source = "~/.dotfiles/alacritty/alacritty.tera", mode = "template" }
 
 # macOS desktop
-"~/.config/skhd/skhdrc" = "~/.dotfiles/macos/skhdrc"
+"~/.config/skhd/skhdrc" = { source = "~/.dotfiles/macos/skhdrc", variants = [{ os = "macos" }] }
