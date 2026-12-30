@@ -64,6 +64,8 @@ through Rex actions.
 - `Cmd+Shift+P` - pick a general command and open it in the right pane
 - `Cmd+X` - Alacritty: tmux pane/tab menu; Rex: command palette
 - `Cmd+Shift+X` - close all other panes in the tab
+- `Cmd+Alt+T` - translate the selection between English and Chinese and speak
+  it; with nothing selected, translate the clipboard
 
 ## Vim
 

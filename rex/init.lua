@@ -121,6 +121,7 @@ end
 -- clipboard
 rex.bind("cmd+c", "pane.copy")
 rex.bind("cmd+v", "pane.paste")
+rex.bind("cmd+alt+t", "translate")
 
 -- scrollback
 rex.bind("cmd+pageup", "client.scroll.page_up")
@@ -175,7 +176,8 @@ end
 
 -- Runs a shell command in a floating pane over the focused pane. The command
 -- sees the underlying pane as REX_TARGET_BLOCK (REX_BLOCK is the popup).
-local function popup(ctx, command)
+-- It takes the focus unless opts.focus is false.
+local function popup(ctx, command, opts)
   local options = {
     command = { "env", "REX_TARGET_BLOCK=" .. (ctx.block_id or ""), "bash", "-lc", command },
     shell = "none",
@@ -185,7 +187,7 @@ local function popup(ctx, command)
   end
   local _, err = rex.session.new_layer{
     bounds = { 0.1, 0.1, 0.8, 0.8 },
-    focus = true,
+    focus = opts == nil or opts.focus ~= false,
     layout = rex.layout.block{ flavor = terminal .. ".shell", options = options },
   }
   if err ~= nil then
@@ -545,6 +547,26 @@ rex.action{
   args = { direction = "string" },
   run = function(ctx, args)
     select_prompt(ctx, "output", args.direction)
+  end,
+}
+
+-- Rex has no call that returns the selection, so it goes through the clipboard.
+-- The queued copy runs after this returns and acts on the focused pane, so the
+-- popup must not take the focus: tmux-translate does once the copy is made.
+-- With nothing selected, it translates what is already on the clipboard.
+rex.action{
+  name = "translate",
+  title = "Translate and Speak Selection or Clipboard",
+  run = function(ctx)
+    if ctx.server ~= nil then
+      error("translate works in sessions on this Mac only", 0)
+    end
+    local count, err = rex.exec({ "bash", "-lc", "tmux-translate --clipboard-count" })
+    if err ~= nil then
+      error(err, 0)
+    end
+    popup(ctx, "tmux-translate --clipboard " .. (tonumber(count.stdout) or 0), { focus = false })
+    rex.client.queue("pane.copy")
   end,
 }
 

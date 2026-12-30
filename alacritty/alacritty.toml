@@ -58,6 +58,8 @@ bindings = [
   { key = "S",        mods = "Command|Shift", chars = "\u001b:wa\u000a"   }, # type <escape>:wa<enter> to save in vim
   { key = "Return",   mods = "Command",       chars = "\u001cz"           }, # zoom toggle of the current pane
   { key = "Return",   mods = "Command|Shift", chars = "\u001cz"           }, # zoom toggle of the current pane
+  { key = "T",        mods = "Command|Alt",   chars = "\u001c\u001bt"     }, # translate and speak the selection or the clipboard
+
 
   # ----- navigate panes -----
   { key = "B",        mods = "Command",       chars = "\u001c;"           }, # back to last pane

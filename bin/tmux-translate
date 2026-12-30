@@ -1,0 +1,138 @@
+#!/usr/bin/env bash
+
+# Translate between English and Chinese, and speak the original text.
+# Runs on this Mac only: the text is never sent to a translation service.
+#
+#   tmux-translate [text]    translate the arguments, stdin, or a prompted text
+#   tmux-translate --popup   translate stdin in a tmux popup (copy mode binding)
+#   tmux-translate --clipboard   translate the clipboard, when nothing is selected
+#
+# The "translate" action in rex/init.lua uses these two:
+#   tmux-translate --clipboard-count   print how often the clipboard has changed
+#   tmux-translate --clipboard COUNT   first wait briefly for it to change
+
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+source_file="$root/macos/translate.swift"
+translator="${XDG_CACHE_HOME:-$HOME/.cache}/tmux-translate/translate"
+buffer=tmux-translate
+
+die() {
+  echo "tmux-translate: $*" >&2
+  # keep the popup open until the message is read
+  [ -z "$popup" ] || read -rsn1 </dev/tty
+  exit 1
+}
+
+# goes up with every copy, whatever is copied
+clipboard_count() {
+  osascript -l JavaScript -e \
+    'ObjC.import("AppKit"); $.NSPasteboard.generalPasteboard.changeCount'
+}
+
+popup=
+text=
+case "${1:-}" in
+  --popup)
+    # a tmux buffer carries the text, whatever its length or quoting
+    tmux load-buffer -b "$buffer" - || exit 1
+    exec tmux display-popup -b rounded -w 70% -h 60% -T '#[fg=orange] Translate ' \
+      -E "'$root/bin/tmux-translate' --buffer"
+    ;;
+  --buffer)
+    popup=1
+    text=$(tmux show-buffer -b "$buffer")
+    tmux delete-buffer -b "$buffer"
+    ;;
+  --clipboard-count)
+    clipboard_count
+    exit
+    ;;
+  --clipboard)
+    popup=1
+    if [ -n "${2:-}" ]; then
+      # give Rex a moment to copy the selection, if there is one
+      for _ in 1 2 3 4; do
+        [ "$(clipboard_count)" = "$2" ] || break
+        sleep 0.1
+      done
+      rex focus "$REX_BLOCK" >/dev/null
+    fi
+    text=$(LC_ALL=en_US.UTF-8 pbpaste)
+    ;;
+  *)
+    text="$*"
+    [ -n "$text" ] || [ -t 0 ] || text=$(cat)
+    ;;
+esac
+if [ -z "$text" ] && [ -t 0 ] && [ "${1:-}" != --buffer ]; then
+  read -r -p 'Text: ' text
+fi
+
+# join wrapped lines, keep paragraphs
+text=$(printf '%s\n' "$text" | awk '
+  { gsub(/^[ \t]+|[ \t\r]+$/, "") }
+  $0 == "" { if (line != "") print line "\n"; line = ""; next }
+  { line = line == "" ? $0 : line " " $0 }
+  END { if (line != "") print line }')
+[ -n "$text" ] || exit 0
+
+[ "$(uname)" = Darwin ] || die 'needs macOS'
+
+if [ ! -x "$translator" ] || [ "$source_file" -nt "$translator" ]; then
+  command -v swiftc >/dev/null 2>&1 || die 'swiftc not found, run: xcode-select --install'
+  echo 'Building the translator (first run only)...' >&2
+  mkdir -p "$(dirname "$translator")"
+  if ! swiftc "$source_file" -o "$translator.$$"; then
+    rm -f "$translator.$$"
+    die 'build failed'
+  fi
+  mv "$translator.$$" "$translator"
+fi
+
+speaker=
+hush() {
+  [ -z "$speaker" ] || kill "$speaker" 2>/dev/null
+  speaker=
+}
+trap hush EXIT
+trap 'exit 130' INT TERM HUP
+
+# speak <en|zh> <text>
+speak() {
+  hush
+  if [ "$1" = zh ]; then
+    say -v Tingting -f - <<<"$2" &
+  else
+    say -f - <<<"$2" &
+  fi
+  speaker=$!
+}
+
+[ ! -t 1 ] || printf '%s\n\n\e[2mTranslating...\e[0m' "$text"
+output=$("$translator" <<<"$text" 2>&1)
+status=$?
+[ ! -t 1 ] || printf '\r\e[K'
+[ "$status" = 0 ] || die "$output"
+from=${output%%$'\n'*}
+translation=${output#*$'\n'}
+to=zh
+[ "$from" = en ] || to=en
+
+speak "$from" "$text"
+
+if [ ! -t 1 ]; then
+  printf '%s\n' "$translation"
+  wait "$speaker"
+  exit 0
+fi
+
+printf '\e[1;38;2;254;128;25m%s\e[0m\n\n' "$translation"
+printf '\e[2m(r) repeat  (t) speak translation  (c) copy translation  (q) quit\e[0m\n'
+while read -rsn1 key </dev/tty; do
+  case "$key" in
+    r) speak "$from" "$text" ;;
+    t) speak "$to" "$translation" ;;
+    c) printf '%s' "$translation" | pbcopy; break ;;
+    q | '' | $'\e') break ;;
+  esac
+done
