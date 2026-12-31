@@ -37,16 +37,30 @@ lazygit = "latest"
 worktrunk = "latest"
 
 # file and text tools
-bat = "latest"
+bat = { version = "latest", os = ["macos"] }
 lsd = "latest"
 fd = "latest"
-sd = "latest"
+sd = { version = "latest", os = ["macos"] }
 ripgrep = "latest"
 jq = "latest"
 yq = "latest"
 
 # markdown
 glow = "latest"
+
+# On Linux use the static musl builds: the default glibc ones need a newer glibc
+# than Rocky 8 has.
+[tools."github:sharkdp/bat"]
+version = "latest"
+os = ["linux"]
+platforms.linux-x64.asset_pattern = "bat-*-x86_64-unknown-linux-musl.tar.gz"
+platforms.linux-arm64.asset_pattern = "bat-*-aarch64-unknown-linux-musl.tar.gz"
+
+[tools."github:chmln/sd"]
+version = "latest"
+os = ["linux"]
+platforms.linux-x64.asset_pattern = "sd-*-x86_64-unknown-linux-musl.tar.gz"
+platforms.linux-arm64.asset_pattern = "sd-*-aarch64-unknown-linux-musl.tar.gz"
 
 [dotfiles]
 # shells
@@ -71,6 +85,8 @@ glow = "latest"
 # per-OS source (see alacritty/alacritty.tera) since dotfiles sources
 # can't vary by OS for a single target.
 "~/.config/alacritty/alacritty.toml" = { source = "~/.dotfiles/alacritty/alacritty.tera", mode = "template" }
+# ghostty does the same; its template loads the shared and per-OS configs.
+"~/.config/ghostty/config.ghostty" = { source = "~/.dotfiles/ghostty/config.tera", mode = "template" }
 
 # macOS desktop
 "~/.config/skhd/skhdrc" = { source = "~/.dotfiles/macos/skhdrc", variants = [{ os = "macos" }] }
