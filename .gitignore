@@ -2,6 +2,7 @@
 /zed
 /TODO*
 id_ed25519*
+/.idea
 
 # Python check/test caches
 __pycache__/
