@@ -112,11 +112,15 @@ tailscale-linux:
 desktop: desktop-$(OS)
 
 .PHONY: terminal
-terminal: alacritty rex
+terminal: alacritty ghostty rex
 
 .PHONY: alacritty
 alacritty: dotfiles-bootstrap
 	mise dotfiles apply --yes ${HOME}/.config/alacritty/alacritty.toml
+
+.PHONY: ghostty
+ghostty: dotfiles-bootstrap
+	mise dotfiles apply --yes ${HOME}/.config/ghostty/config.ghostty
 
 .PHONY: editor
 editor: ideavim

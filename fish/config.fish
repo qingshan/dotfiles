@@ -198,6 +198,7 @@ abbr --add v 'vim (fd --type f --hidden --follow --exclude .git | fzf --reverse)
 abbr --add va 'vim ~/.config/alacritty/alacritty.toml'
 abbr --add vb 'vim ~/.dotfiles/macos/Brewfile'
 abbr --add vf 'vim ~/.config/fish/config.fish'
+abbr --add vg 'vim ~/.config/ghostty/config.ghostty'
 abbr --add vr 'vim ~/.config/rex/init.lua'
 abbr --add vm 'vim ~/.config/mise/config.toml'
 abbr --add vs 'vim ~/.ssh/config'

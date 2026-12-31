@@ -6,6 +6,11 @@ cmd + alt + ctrl + shift - t : open -a "Alacritty"
 cmd + alt + ctrl + shift - e : open -a "Zed"
 cmd + alt + ctrl + shift - j : open -a "IntelliJ IDEA"
 
+# Switch from Ghostty to Rex; Ghostty cannot run programs from a key binding.
+cmd + shift - b [
+  "ghostty" : open -a "Rex"
+]
+
 # Information
 cmd + alt + ctrl + shift - w : open -a "Google Chrome"
 cmd + alt + ctrl + shift - b : open -a "Brave Browser"

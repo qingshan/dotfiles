@@ -1,5 +1,5 @@
 -- Rex configuration.
--- Behaves like alacritty/alacritty.toml (the reference for key bindings), which
+-- Behaves like ghostty/common.ghostty (the reference for key bindings), which
 -- sends the multiplexer prefix; Rex acts on Cmd combos directly, so every
 -- binding below maps straight to an action.
 -- Rex terms: tmux session = session, window/tab = tab, pane = pane.
@@ -59,7 +59,7 @@ end
 
 -- app
 rex.bind("cmd+escape", "client.quick_terminal.toggle")
-rex.bind("cmd+shift+b", "open_alacritty")
+rex.bind("cmd+shift+b", "open_ghostty")
 
 -- font size
 rex.bind("cmd+=", "client.font.increase")
@@ -301,10 +301,10 @@ end
 -- actions
 
 rex.action{
-  name = "open_alacritty",
-  title = "Open Alacritty",
+  name = "open_ghostty",
+  title = "Open Ghostty",
   run = function()
-    rex.exec({ "/usr/bin/open", "-a", "Alacritty" })
+    rex.exec({ "/usr/bin/open", "-a", "Ghostty" })
   end,
 }
 

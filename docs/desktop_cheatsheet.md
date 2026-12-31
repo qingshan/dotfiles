@@ -3,7 +3,7 @@
 Cross-platform shortcuts bound to the Hyper key (CapsLock) on both
 [macOS](../macos/README.md) (HyperKey) and [Omarchy](../omarchy/README.md)
 (`caps:hyper` in `hypr/input.lua`, bindings in `hypr/bindings.lua`).
-Physical Super/Cmd is left for apps (browser, Alacritty).
+Physical Super/Cmd is left for apps (browser, Ghostty).
 
 ## Focus Window
 
@@ -46,7 +46,7 @@ Physical Super/Cmd is left for apps (browser, Alacritty).
 
 - `<Hyper>+Return` - exec terminal
 - `<Hyper>+Shift+Return` - exec browser
-- `<Hyper>+T` - Alacritty
+- `<Hyper>+T` - Ghostty
 - `<Hyper>+E` - Zed
 - `<Hyper>+I` (Omarchy) / `<Hyper>+J` (macOS) - IntelliJ IDEA
 - `<Hyper>+W` - Chrome

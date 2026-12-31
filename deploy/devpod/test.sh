@@ -47,5 +47,5 @@ fi
 # A noninteractive SSH session deliberately enters a login shell to load PATH.
 "$engine" exec "$name" ssh "${ssh_args[@]}" "bash -lc 'set -e; command -v fish tmux mise vim; rustc --version; node --version; python --version; dotfiles-doctor ~/.profile ~/.bashrc ~/.bash_profile ~/.zshrc ~/.zprofile ~/.config/mise/config.toml ~/.config/fish/config.fish ~/.config/lsd/config.yml ~/.config/starship.toml ~/.config/tmux/tmux.conf ~/.vimrc'"
 if [[ $kind == desktop ]]; then
-  "$engine" exec "$name" ssh "${ssh_args[@]}" "bash -lc 'set -e; command -v alacritty; dotfiles-doctor ~/.config/alacritty/alacritty.toml ~/.config/ideavim/ideavimrc'"
+  "$engine" exec "$name" ssh "${ssh_args[@]}" "bash -lc 'set -e; command -v alacritty; dotfiles-doctor ~/.config/alacritty/alacritty.toml ~/.config/ghostty/config.ghostty ~/.config/ideavim/ideavimrc'"
 fi

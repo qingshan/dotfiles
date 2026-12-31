@@ -1,0 +1,14 @@
+# The first window attaches to the main session; windows opened later
+# (Cmd+Shift+N) start with the all sessions menu.
+initial-command = /bin/zsh --login -c "tmux new-session -A -D -s main"
+command = /bin/zsh --login -c "tmux-sessions all"
+
+fullscreen = non-native
+macos-non-native-fullscreen = true
+macos-option-as-alt = true
+window-padding-balance = true
+# Restored windows would open the sessions menu instead of the main session.
+window-save-state = never
+
+keybind = super+ctrl+f=toggle_fullscreen
+# Cmd+Shift+B (open Rex) is in macos/skhdrc: Ghostty cannot run programs.

@@ -1,0 +1,4 @@
+{#- Loads the shared config, then the one for this OS (macos or linux). -#}
+# Generated from ~/.dotfiles/ghostty/config.tera; edit the files below instead.
+config-file = ~/.dotfiles/ghostty/common.ghostty
+config-file = ~/.dotfiles/ghostty/{{ os() }}.ghostty

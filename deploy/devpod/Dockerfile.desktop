@@ -2,7 +2,7 @@ FROM dotfiles-server:latest
 
 RUN apt-get update && \
     apt install -y \
-    i3 \
-    alacritty
+    i3
 
+# Debian does not package ghostty; the tests only cover its config.
 RUN sudo -H -u qingshan make -C /home/qingshan/.dotfiles desktop

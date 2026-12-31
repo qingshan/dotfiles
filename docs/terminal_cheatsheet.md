@@ -1,19 +1,19 @@
 # Terminal Cheatsheet
 
-Alacritty runs **tmux** and translates `Cmd` shortcuts into the tmux prefix
+Alacritty and Ghostty run **tmux** and translate `Cmd` shortcuts into the tmux prefix
 (`Ctrl+\`) plus a tmux command. Rex implements the same shortcuts directly
 through Rex actions.
 
 ## App & Sessions
 
-- ``Cmd+` `` - Alacritty: cycle OS windows (macOS)
-- `Cmd+Shift+B` - switch from Alacritty to Rex, or from Rex to Alacritty
+- ``Cmd+` `` - Alacritty/Ghostty: cycle OS windows (macOS)
+- `Cmd+Shift+B` - switch from Alacritty or Ghostty to Rex, or from Rex to Alacritty
 - `Cmd+Esc` - Rex only: toggle the global quick terminal
 - `Cmd+N` - open the local session picker
 - `Cmd+Shift+N` - open the all-host session picker in a new window; select an
   existing session or type a new name to create one
 - `Cmd+Shift+[` / `Cmd+Shift+]` - unbound
-- `Cmd+Q` - Alacritty: detach from the tmux session; Rex: close the OS window
+- `Cmd+Q` - Alacritty/Ghostty: detach from the tmux session; Rex: close the OS window
 
 ## Font Size
 
@@ -62,7 +62,7 @@ through Rex actions.
 - `Cmd+Shift+R` - pick from the full project command list
 - `Cmd+P` - apps menu: Copilot, Btop, Lazygit, or Yue (plus Clock in tmux)
 - `Cmd+Shift+P` - pick a general command and open it in the right pane
-- `Cmd+X` - Alacritty: tmux pane/tab menu; Rex: command palette
+- `Cmd+X` - Alacritty/Ghostty: tmux pane/tab menu; Rex: command palette
 - `Cmd+Shift+X` - close all other panes in the tab
 - `Cmd+Alt+T` - translate the selection between English and Chinese and speak
   it; with nothing selected, translate the clipboard

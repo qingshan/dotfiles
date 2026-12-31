@@ -1,0 +1,188 @@
+# Ghostty settings shared by every OS; see config.tera for how files are loaded.
+# Run `ghostty +show-config --default --docs` for all options.
+
+term = xterm-256color
+# Ghostty only ever starts tmux, so there is no shell to integrate with.
+shell-integration = none
+
+font-family = JetBrainsMono Nerd Font
+font-size = 14
+
+window-decoration = none
+window-padding-x = 0
+window-padding-y = 0
+
+# Closing a window only detaches from tmux; the last one quits the app, so the
+# next launch runs initial-command (the main session) again.
+confirm-close-surface = false
+quit-after-last-window-closed = true
+
+# Alacritty's default colors
+background = #181818
+foreground = #d8d8d8
+palette = 0=#181818
+palette = 1=#ac4242
+palette = 2=#90a959
+palette = 3=#f4bf75
+palette = 4=#6a9fb5
+palette = 5=#aa759f
+palette = 6=#75b5aa
+palette = 7=#d8d8d8
+palette = 8=#6b6b6b
+palette = 9=#c55555
+palette = 10=#aac474
+palette = 11=#feca88
+palette = 12=#82b8c8
+palette = 13=#c28cb8
+palette = 14=#93d3c3
+palette = 15=#f8f8f8
+
+# Key bindings, kept in sync with alacritty/alacritty.toml
+# Drop Ghostty's defaults: tmux provides tabs, splits and search.
+#
+# Ghostty + tmux key integration, run "xxd -psd" to find hex codes of keys.
+#   `\x1c` is `C-\` as tmux prefix
+#   `\x1b` is `Esc`
+keybind = clear
+
+# ----- copy/paste -----
+keybind = super+c=copy_to_clipboard
+keybind = super+v=paste_from_clipboard
+keybind = copy=copy_to_clipboard
+keybind = paste=paste_from_clipboard
+
+# ----- windows -----
+# open session in new window with all sessions menu across servers (see command
+# in the per-OS files)
+keybind = super+shift+n=new_window
+
+# ----- change font size ----
+keybind = super+0=reset_font_size
+keybind = super+==increase_font_size:1
+keybind = super+shift+==increase_font_size:1
+keybind = super++=increase_font_size:1
+keybind = super+-=decrease_font_size:1
+
+# ----- new pane/tab/window -----
+# new vertical pane with default shell
+keybind = super+d=text:\x1c%
+# new horizontal pane with default shell
+keybind = super+shift+d=text:\x1c"
+# new tab with default shell
+keybind = super+t=text:\x1cc
+# new tab with commands menu
+keybind = super+shift+t=text:\x1cC
+# switch session in current window with local sessions menu
+keybind = super+n=text:\x1cN
+
+# ----- close pane/tab/window -----
+# close the pane
+keybind = super+w=text:\x1cx
+# close the tab
+keybind = super+shift+w=text:\x1c&
+# close the window
+keybind = super+q=text:\x1cd
+
+# ----- find text/panes -----
+# enter vi copy mode, and search from up to down
+keybind = super+f=text:\x1c[/
+# enter vi copy mode, search from down to up
+keybind = super+shift+f=text:\x1c[?
+# go to selected file and line
+keybind = super+g=text:\x1cG
+# go to the selected pane
+keybind = super+shift+g=text:\x1cY
+
+# ----- misc shortcuts -----
+# run selected command from project menu in right vertical
+keybind = super+r=text:\x1cR
+# run selected command from general commands in right vertical
+keybind = super+shift+r=text:\x1cE
+# run select command from project menu in popup pane
+keybind = super+p=text:\x1cP
+# run selected command from project commands in right vertical
+keybind = super+shift+p=text:\x1c|
+# tmux commands menu for pane/tab
+keybind = super+x=text:\x1cW
+# kill other panes in the tab
+keybind = super+shift+x=text:\x1cX
+# type <escape>:w<enter> to save in vim
+keybind = super+s=text:\x1b:w\x0a
+# type <escape>:wa<enter> to save in vim
+keybind = super+shift+s=text:\x1b:wa\x0a
+# zoom toggle of the current pane
+keybind = super+enter=text:\x1cz
+# zoom toggle of the current pane
+keybind = super+shift+enter=text:\x1cz
+# translate and speak the selection or the clipboard
+keybind = super+alt+t=text:\x1c\x1bt
+
+# ----- navigate panes -----
+# back to last pane
+keybind = super+b=text:\x1c;
+# go to the pane left
+keybind = super+h=text:\x1ch
+# go to the pane below
+keybind = super+j=text:\x1cj
+# go to the pane above
+keybind = super+k=text:\x1ck
+# go to the pane right
+keybind = super+l=text:\x1cl
+
+# ----- resize panes -----
+# resize the current pane left
+keybind = super+shift+h=text:\x1cH
+# resize the current pane down
+keybind = super+shift+j=text:\x1cJ
+# resize the current pane up
+keybind = super+shift+k=text:\x1cK
+# resize the current pane right
+keybind = super+shift+l=text:\x1cL
+
+# ----- swap panes -----
+# swap the current pane with left pane
+keybind = super+alt+h=text:\x1c\x08
+# swap the current pane with below pane
+keybind = super+alt+j=text:\x1c\x0a
+# swap the current pane with above pane
+keybind = super+alt+k=text:\x1c\x0b
+# swap the current pane with right pane
+keybind = super+alt+l=text:\x1c\x0c
+
+# ----- shell enhencements -----
+# Alt+Down: tmux selects next command
+keybind = super+arrow_down=text:\x1b[1;3B
+# Alt+Up: tmux selects previous command
+keybind = super+arrow_up=text:\x1b[1;3A
+# Alt+Shift+Down: tmux selects output below
+keybind = super+shift+arrow_down=text:\x1b[1;4B
+# Alt+Shift+Up: tmux selects output above
+keybind = super+shift+arrow_up=text:\x1b[1;4A
+
+# ----- navigate tabs -----
+# go to previous tab
+keybind = super+[=text:\x1cp
+# go to next tab
+keybind = super+]=text:\x1cn
+# go to tab 1..9
+keybind = super+1=text:\x1c1
+keybind = super+2=text:\x1c2
+keybind = super+3=text:\x1c3
+keybind = super+4=text:\x1c4
+keybind = super+5=text:\x1c5
+keybind = super+6=text:\x1c6
+keybind = super+7=text:\x1c7
+keybind = super+8=text:\x1c8
+keybind = super+9=text:\x1c9
+
+# ----- move panes to tab -----
+# move the current pane to tab 1..9
+keybind = super+alt+1=text:\x1c\x1b1
+keybind = super+alt+2=text:\x1c\x1b2
+keybind = super+alt+3=text:\x1c\x1b3
+keybind = super+alt+4=text:\x1c\x1b4
+keybind = super+alt+5=text:\x1c\x1b5
+keybind = super+alt+6=text:\x1c\x1b6
+keybind = super+alt+7=text:\x1c\x1b7
+keybind = super+alt+8=text:\x1c\x1b8
+keybind = super+alt+9=text:\x1c\x1b9

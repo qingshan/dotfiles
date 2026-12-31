@@ -98,13 +98,13 @@ Fish shell integration with:
 
 ### Terminals
 
-- alacritty, rex, ssh runs user's default shell as interactive login shell.
+- alacritty, ghostty, rex, ssh runs user's default shell as interactive login shell.
 - tmux runs inside an existing shell session, runs fish as interactive non-login shell.
-- tmux integrated in alacritty works as default terminal.
+- tmux integrated in alacritty and ghostty works as default terminal.
 - rex works as AI agent terminal.
 - rex works as quick terminal.
 
-Both alacritty and rex use iTerm2-like key bindings, go to [Terminal Cheatsheet](docs/terminal_cheatsheet.md).
+Alacritty, ghostty and rex use iTerm2-like key bindings, go to [Terminal Cheatsheet](docs/terminal_cheatsheet.md).
 
 ### SSH
 
