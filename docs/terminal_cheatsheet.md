@@ -67,6 +67,20 @@ through Rex actions.
 - `Cmd+Alt+T` - translate the selection between English and Chinese and speak
   it; with nothing selected, translate the clipboard
 
+The general command picker (`tmux-commands`) lists DSH groups, SSH hosts and
+the space-separated names from `@COMMANDS`. For example, add
+`set-option -g @COMMANDS "vim top"` to `~/.tmux.conf.local`.
+
+When the list is empty, the picker shows saved history, newest first.
+It uses Fish history when `$SHELL` is Fish and otherwise reads the exported
+`HISTFILE` or `~/.bash_history`. A popup cannot see commands still in another
+shell's memory. In Bash, run `history -a` to append them before opening it.
+The picker expects single-line commands.
+
+Use `tmux-commands --history` to browse history even with a configured list.
+Running the picker directly prints the selection. The tab and split shortcuts
+run it after you press Enter, even when only one item matches. Esc cancels.
+
 ## Vim
 
 - `Cmd+S` - save (`:w`)

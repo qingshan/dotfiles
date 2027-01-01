@@ -13,10 +13,12 @@ commands() {
   list=$(tmux show-options -g -v @COMMANDS 2> /dev/null)
   if [ -z "$list" ] && [ -f ~/.tmux.conf.local ]; then
     # No tmux server (for example, while running inside Rex): read the static config.
-    list=$(grep -E '^\s*set-option\s+-g\s+@COMMANDS\s' ~/.tmux.conf.local \
-      | sed -E 's/^\s*set-option\s+-g\s+@COMMANDS\s+"([^"]*)".*/\1/')
+    list=$(awk '$1 == "set-option" && $2 == "-g" && $3 == "@COMMANDS" {
+      split($0, quoted, "\"")
+      print ($4 ~ /^"/ ? quoted[2] : $4)
+    }' ~/.tmux.conf.local)
   fi
-  echo "$list" | tr ' ' '\n' | awk '{print $1}'
+  printf '%s\n' "$list" | awk '{for (i = 1; i <= NF; i++) print $i}'
 }
 
 search() {
@@ -25,4 +27,60 @@ search() {
   commands
 }
 
-search | fzf --layout=reverse --no-sort --prompt '  ' --pointer='➤ ' --marker='➤'
+saved_history() {
+  local entry file=${HISTFILE-"$HOME/.bash_history"}
+  if [[ "$history_shell" == fish ]]; then
+    [[ -z ${fish_private_mode:-} && -n ${fish_history-fish} ]] || return
+    fish --no-config -c 'set -g fish_history $argv[1]; builtin history search --null' "${fish_history-fish}" |
+      while IFS= read -r -d '' entry; do
+        [[ "$entry" == *$'\n'* ]] || printf '%s\n' "$entry"
+      done
+  elif [[ -f "$file" && -r "$file" && -s "$file" ]]; then
+    # The script cannot see the interactive shell's in-memory history.
+    # In timestamped Bash history, skip entire multiline records so their
+    # continuation lines never become commands of their own.
+    awk '
+      /^#[0-9]+$/ { timed = 1; first = 1; next }
+      !timed || first { lines[++n] = $0; first = 0; next }
+      { lines[n] = "" }
+      END {
+        for (i = n; i > 0; i--)
+          if (lines[i] ~ /[^[:space:]]/ && !seen[lines[i]]++) print lines[i]
+      }
+    ' < "$file"
+  fi
+}
+
+pick() {
+  # Override --select-1 from Fish. A shortcut runs the selected command.
+  fzf +1 --no-multi --layout=reverse --no-sort --prompt '  ' --pointer='➤ ' --marker='➤'
+}
+
+items=
+if [[ ${1:-} == --history ]]; then
+  shift
+else
+  items=$(search)
+fi
+if [[ $# -gt 0 && ( $1 != -- || $# -lt 2 ) ]]; then
+  echo "Usage: tmux-commands [--history] [-- launcher ...]" >&2
+  exit 2
+fi
+
+if [[ -n "$items" ]]; then
+  choice=$(printf '%s\n' "$items" | pick) || exit $?
+else
+  history_shell=bash
+  [[ ${SHELL##*/} == fish ]] && history_shell=fish
+  choice=$(saved_history | pick) || exit $?
+fi
+
+[[ -n "$choice" ]] || exit 0
+if [[ ${1:-} != -- ]]; then
+  printf '%s\n' "$choice"
+elif [[ -n "$items" ]]; then
+  printf '%s\n' "$choice" | xargs -r "${@:2}"
+else
+  # Pass the whole line as one argument, preserving its quoting and pipes.
+  exec "${@:2}" "$history_shell" -c "$choice"
+fi

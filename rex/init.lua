@@ -582,7 +582,7 @@ rex.action{
   name = "pick_command",
   title = "Run Command in New Tab",
   run = function(ctx)
-    popup(ctx, [[tmux-commands | xargs -r rex window new -c "$PWD" --]])
+    popup(ctx, [[tmux-commands -- rex window new -c "$PWD" --]])
   end,
 }
 
@@ -590,7 +590,7 @@ rex.action{
   name = "pick_command_right",
   title = "Run Command in Right Split",
   run = function(ctx)
-    popup(ctx, [[tmux-commands | xargs -r rex split -b "$REX_TARGET_BLOCK" --split=right -c "$PWD" --]])
+    popup(ctx, [[tmux-commands -- rex split -b "$REX_TARGET_BLOCK" --split=right -c "$PWD" --]])
   end,
 }
 
